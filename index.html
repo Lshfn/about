@@ -8,40 +8,64 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@1&display=swap" rel="stylesheet">
 <style>
-  @font-face {
-    font-family: "Bastard";
-    src: url("Bastard-260f5osoc5.ttf") format("truetype");
-    font-display: block;
-  }
+  @font-face { font-family: "Bastard"; src: url("Bastard-260f5osoc5.ttf") format("truetype"); font-display: block; }
+  @font-face { font-family: "Main";    src: url("339ccabede8788466fab66faa337be46.otf") format("opentype"); font-display: swap; }
+  /* hypha only has latin letters, comma and period: everything else (digits, brackets, cyrillic) falls back */
+  @font-face { font-family: "Accent";  src: url("hypha.otf") format("opentype"); font-display: swap;
+               unicode-range: U+0020, U+002C, U+002E, U+0041-005A, U+0061-007A; }
+
+  :root { --purple: #8b1ed8; }
   html, body { margin: 0; background: #fff; }
   body { position: relative; min-height: 60vw; overflow-x: hidden; }
 
   /* everything is placed in vw, like a hotglue canvas that scales with the window */
   .abs { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
-
-  /* the sentence, drawn as liquid letters, behind the figure */
-  #words {
-    left: 4vw; top: 1vw;
-    width: 90vw; height: 30vw;
-    z-index: 1;
-    pointer-events: none;
-  }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 
-  /* the figure: the gif, or the video once a label has been clicked. centred on 48.5vw */
+  /* the opening phrase, drawn as glossy liquid letters, behind the figure */
+  #words { left: 4vw; top: 1vw; width: 90vw; height: 30vw; z-index: 1; pointer-events: none; }
+
+  /* the figure: the gif, or the video in the story */
   #figure { left: 48.5vw; top: 15.25vw; height: 22vw; transform: translateX(-50%); z-index: 2; cursor: pointer; }
   #figure img, #figure video { height: 100%; width: auto; display: block; }
   #figure video { display: none; }
-  #figure.video img { display: none; }
-  #figure.video video { display: block; }
+  body.story #figure img { display: none; }
+  body.story #figure video { display: block; }
 
-  /* the text that comes with the video (filled in later) */
-  #story { left: 66vw; top: 16vw; width: 24vw; z-index: 3; display: none;
-           font: italic 1.2vw/1.25 "Libre Caslon Text", Georgia, serif; color: #e4252b; }
-  #story.show { display: block; }
+  /* ---------- the story (appears after clicking a label) ---------- */
+  .story-el { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+  body.story .story-el { opacity: 1; pointer-events: auto; transition-delay: .6s; }
 
-  /* the balls sit on the diagonal; clicking the figure sends them slowly into a column
-     around her (click again and they drift back) */
+  /* "I'm a Fighting Girl", glossy liquid letters running down the video */
+  #fight { left: 32.4vw; top: 24.4vw; width: 23vw; height: 4vw; transform: rotate(90deg); z-index: 3; pointer-events: none !important; }
+
+  #story-text {
+    left: 5.9vw; top: 12.4vw; width: 22.5vw; z-index: 3;
+    font: 1.25vw/1.4 "Main", Georgia, serif;
+    color: var(--purple);
+    text-align: justify;
+    user-select: text;
+  }
+  #story-text p { margin: 0 0 1.5vw; }
+  .hl { font-family: "Accent", "Arial Rounded MT Bold", "Futura", sans-serif; font-size: 1.75vw; line-height: 1.12; }
+
+  #links {
+    left: 72vw; top: 5.8vw; width: 26.25vw; height: 28.8vw; z-index: 3;
+    box-sizing: border-box; padding: 1vw 1.4vw;
+    background: #000; color: var(--purple);
+    font: 1.2vw/1.35 "Main", Georgia, serif;
+    user-select: text;
+  }
+  #links h2 { margin: 0 0 1.2vw; text-align: center; font: 2.4vw/1 "Accent", "Arial Rounded MT Bold", sans-serif; }
+  #links ul { list-style: none; margin: 0; padding: 0; }
+  #links li { margin: 0 0 .85vw; }
+  #links .hl { font-size: 1.5vw; }
+  #links li::before { content: "• "; }
+  #links a { color: inherit; text-decoration: none; }
+  #links a:hover { text-decoration: underline; }
+
+  /* ---------- the balls ----------
+     diagonal -> (click the figure) column around her -> (click a label) they roll to the texts */
   .ball {
     width: 2.5vw; height: 2.5vw; z-index: 4;
     left: var(--x0); top: var(--y0);
@@ -49,15 +73,26 @@
     transition-delay: calc(var(--i) * .5s);
   }
   body.gathered .ball { left: var(--x1); top: var(--y1); }
-  @media (prefers-reduced-motion: reduce) { .ball { transition: none; } }
+  body.story .ball { left: var(--x2); top: var(--y2); }
+  body.story .ball, body.returning .ball {
+    transition-duration: 2.6s; transition-timing-function: cubic-bezier(.25, .7, .3, 1);
+    transition-delay: calc(var(--i) * .15s);
+  }
+  @media (prefers-reduced-motion: reduce) { .ball, .ball img { transition: none !important; } }
 
-  /* clicking a ball rolls it aside and uncovers its label */
   .ball img {
     position: relative; z-index: 2;
     width: 100%; height: 100%; display: block; cursor: pointer;
     transition: transform 1.1s cubic-bezier(.3, .7, .25, 1);
   }
+  /* clicking a ball in the column rolls it aside and uncovers its label */
   .ball.open img { transform: translateX(var(--roll, 12vw)) rotate(var(--spin, 540deg)); }
+  /* rolling to the texts: it turns as far as it travels */
+  body.story .ball img { transform: rotate(var(--turn, 0deg)); }
+  body.story .ball img, body.returning .ball img {
+    transition-duration: 2.6s; transition-timing-function: cubic-bezier(.25, .7, .3, 1);
+    transition-delay: calc(var(--i) * .15s);
+  }
   .ball .label {
     position: absolute; z-index: 1;
     left: .2vw; top: 50%; transform: translateY(-50%);
@@ -70,13 +105,13 @@
   .ball.open .label { opacity: 1; pointer-events: auto; }
   .ball .label:hover { text-decoration: underline; }
 
-  /*            start (diagonal)               end (column, 3.6vw apart, centred on the figure) */
-  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --i: 0; } /* purple  */
-  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --i: 1; } /* blue    */
-  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --i: 2; } /* green   */
-  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --i: 3; } /* magenta */
-  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --i: 4; } /* teal    */
-  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --i: 5; } /* yellow  */
+  /*        diagonal                       column (3.6vw apart)         story (by the texts)          */
+  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 9vw;     --i: 0; } /* purple  */
+  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 69.65vw; --y2: 5vw;     --i: 1; } /* blue    */
+  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 69.65vw; --y2: 8.6vw;   --i: 2; } /* green   */
+  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 92.5vw;  --y2: 34.75vw; --i: 3; } /* magenta */
+  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 88.9vw;  --y2: 34.75vw; --i: 4; } /* teal    */
+  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 85.3vw;  --y2: 34.75vw; --i: 5; } /* yellow  */
 </style>
 </head>
 <body>
@@ -89,198 +124,221 @@
   <video src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
 </div>
 
-<div id="story" class="abs"></div>
+<canvas id="fight" class="abs story-el" aria-hidden="true"></canvas>
+<p class="sr">I'm a Fighting Girl</p>
 
-<div id="s1" class="abs ball">
-  <a class="label" href="#">me as a lay defender</a>
-  <img src="about_github/sphere_blue.png" alt="blue ball">
+<div id="story-text" class="abs story-el">
+  <p>Every day, people in Russia live in danger of being prosecuted for their opinions, especially those they publish online. For anyone in my circles, it is hard to be different and not be afraid of the state.</p>
+  <p>On 28 August 2025, <span class="hl">my partner was arrested for a poem</span> he had published online. He spent more than nine months in prison.</p>
+  <p>I organised our prison wedding and became his lay defender. <span class="hl">I spent whole days at Kresty-2 (СИЗО «Кресты-2»,</span> a pre-trial detention centre). Whatever the weather, however ill I felt, I was on my way to the prison.</p>
 </div>
-<div id="s2" class="abs ball">
-  <a class="label" href="#">me as a lay defender</a>
-  <img src="about_github/sphere_green.png" alt="green ball">
+
+<div id="links" class="abs story-el">
+  <h2>LINKS</h2>
+  <ul>
+    <li><a class="hl" href="https://memopzk.org/" target="_blank" rel="noopener">Memorial</a> (Поддержка политзаключённых. Мемориал; EN/RU). Lists of political prisoners and case news.</li>
+    <li><a class="hl" href="https://en.ovdinfo.org/" target="_blank" rel="noopener">OVD-Info</a> (EN). News and data on political persecution, plus a legal aid helpline.</li>
+    <li><a class="hl" href="https://wallswillfall.com/" target="_blank" rel="noopener">Walls Will Fall / Стены рушатся</a> (RU). How to write letters to political prisoners.</li>
+    <li><a class="hl" href="https://zaodno.org/" target="_blank" rel="noopener">Заодно</a> (RU). Crowdfunding, including campaigns for prisoners.</li>
+    <li><a class="hl" href="https://dept.one/" target="_blank" rel="noopener">Первый отдел</a> (RU). Legal and humanitarian aid.</li>
+  </ul>
 </div>
-<div id="s3" class="abs ball">
-  <a class="label" href="#">me as a lay defender</a>
-  <img src="about_github/sphere_magenta.png" alt="magenta ball">
-</div>
-<div id="s4" class="abs ball">
-  <a class="label" href="#">me as a lay defender</a>
-  <img src="about_github/sphere_teal.png" alt="teal ball">
-</div>
-<div id="s5" class="abs ball">
-  <a class="label" href="#">me as a lay defender</a>
-  <img src="about_github/sphere_yellow.png" alt="yellow ball">
-</div>
-<div id="s6" class="abs ball">
-  <a class="label" href="#">me as a lay defender</a>
-  <img src="about_github/sphere_purple.png" alt="purple ball">
-</div>
+
+<div id="s1" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
+<div id="s2" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball"></div>
+<div id="s3" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
+<div id="s4" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
+<div id="s5" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
+<div id="s6" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
-/* ================= settings ================= */
-const LINES     = ["Everything, Above All Else"];
-const FONT      = '"Bastard"';
-const SIZE_VW   = 3.4;    // letter size in vw (the original red line was 1.8vw)
-const CENTER_VW = 49;     // horizontal centre of the text, in vw
-const TOP_VW    = 11.5;    // top of the first line, in vw
+/* ================= shared settings for the glossy liquid letters ================= */
+const FONT = '"Bastard"';
 // one cycle: glossy beads -> letters -> beads
 const GROW_MS = 2200, STAY_MS = 7000, FADE_MS = 2200, GAP_MS = 600;
 // the colours of the six balls (blue, green, magenta, teal, yellow, purple)
 const PALETTE  = [[52, 64, 178], [128, 162, 44], [176, 50, 166], [44, 164, 158], [172, 168, 42], [118, 70, 182]];
 const COLOR_MS = 3500;    // time to drift from one ball colour to the next
-const RES      = 900;     // canvas pixels across
 // light comes from the top left, like the highlights on the balls
 const LIGHT = (() => { const v = [-.55, -.62, .56], n = Math.hypot(...v); return v.map(x => x / n); })();
 const HALF  = (() => { const v = [LIGHT[0], LIGHT[1], LIGHT[2] + 1], n = Math.hypot(...v); return v.map(x => x / n); })();
-
-/* ================= renderer ================= */
-const cv = document.getElementById("words");
-const ctx = cv.getContext("2d", { willReadFrequently: true });
-const txt = document.createElement("canvas"), tctx = txt.getContext("2d");
-const fld = document.createElement("canvas"), fctx = fld.getContext("2d", { willReadFrequently: true });
-const hgt = document.createElement("canvas"), hctx = hgt.getContext("2d", { willReadFrequently: true });
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let W, H, vw, out;
-
-function setup() {
-  // the canvas is always 90vw x 30vw, so its shape never depends on a measurement
-  W = RES; H = Math.round(RES / 3);
-  vw = W / 90;                         // canvas pixels per vw (canvas is 90vw wide)
-  [cv, txt, fld, hgt].forEach(c => { c.width = W; c.height = H; });
-  out = ctx.createImageData(W, H);
-}
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-
 function colorAt(ms) {
   const f = (ms / COLOR_MS) % PALETTE.length, i = Math.floor(f), t = f - i, e = t * t * (3 - 2 * t);
   const a = PALETTE[i], b = PALETTE[(i + 1) % PALETTE.length];
   return [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)];
 }
 
-function drawText(wet, time) {
-  tctx.clearRect(0, 0, W, H);
-  tctx.fillStyle = "#fff";
-  const size = SIZE_VW * vw;
-  tctx.font = `${size.toFixed(1)}px ${FONT}`;
-  tctx.textBaseline = "alphabetic";
-  let k = 0;
-  LINES.forEach((line, li) => {
-    const lw = tctx.measureText(line).width;
-    let x = (CENTER_VW - 4) * vw - lw / 2;        // canvas starts at 4vw
-    const base = (TOP_VW - 1) * vw + size * .85 + li * size * .95;
-    [...line].forEach(ch => {
-      const w = tctx.measureText(ch).width;
-      const ph = rnd(k, 1) * 6.28, sp = .6 + rnd(k, 2);
-      const dx = Math.sin(time / 900 * sp + ph) * size * .015 * wet;
-      const dy = Math.cos(time / 1100 * sp + ph) * size * .02 * wet;
-      tctx.fillText(ch, x + dx, base + dy);
-      x += w; k++;
-    });
-  });
-}
+/* One block of liquid text on a canvas.
+   wVw/hVw: the canvas size in vw (as in the CSS). size: letter size in vw (or "fit" to fill the width).
+   cx/top: centre and top of the text inside the canvas, in vw. visible(): whether it should be showing. */
+function Liquid(canvas, o) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const txt = document.createElement("canvas"), tctx = txt.getContext("2d");
+  const fld = document.createElement("canvas"), fctx = fld.getContext("2d", { willReadFrequently: true });
+  const hgt = document.createElement("canvas"), hctx = hgt.getContext("2d", { willReadFrequently: true });
+  const W = o.res, H = Math.round(o.res * o.hVw / o.wVw), vw = W / o.wVw;
+  [canvas, txt, fld, hgt].forEach(c => { c.width = W; c.height = H; });
+  const out = ctx.createImageData(W, H);
+  let vis = o.visible() ? 1 : 0, last = null, t0 = performance.now();
+  let size = o.size * vw;
 
-function render(ms) {
-  // where are we in the cycle
-  const cyc = GROW_MS + STAY_MS + FADE_MS + GAP_MS, c = ms % cyc;
-  let life;   // 0 = only drops, 1 = full letters
-  if (reduce) life = 1;
-  else if (c < GROW_MS) life = smooth(0, GROW_MS, c);
-  else if (c < GROW_MS + STAY_MS) life = 1;
-  else if (c < GROW_MS + STAY_MS + FADE_MS) life = 1 - smooth(0, FADE_MS, c - GROW_MS - STAY_MS);
-  else life = 0;
-  life = Math.min(life, smooth(0, 1, vis));     // clicking the figure melts the phrase into beads
-  const wet = reduce ? 0 : .5 + .5 * Math.sin(ms / 1700);   // gentle breathing of the letters
-
-  drawText(wet, ms);
-  const size = SIZE_VW * vw;
-  fctx.clearRect(0, 0, W, H);
-  // light blur = the letter shape (stays readable), heavy blur = the roundness for the 3D light
-  fctx.filter = `blur(${(size * .05).toFixed(2)}px)`;
-  fctx.drawImage(txt, 0, 0);
-  fctx.filter = "none";
-  hctx.clearRect(0, 0, W, H);
-  hctx.filter = `blur(${(size * .09).toFixed(2)}px)`;
-  hctx.drawImage(txt, 0, 0);
-  hctx.filter = "none";
-  const F = fctx.getImageData(0, 0, W, H).data, Hm = hctx.getImageData(0, 0, W, H).data, o = out.data;
-
-  const t = lerp(.92, .45, life);            // high threshold leaves only round beads
-  const [r, g, b] = colorAt(ms);
-  const fadeOut = smooth(0, .35, vis);       // the last beads fade away
-  const bump = 12;                          // how domed the letters are
-  const row = W * 4;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const i = y * row + x * 4;
-      const f = F[i + 3] / 255;
-      if (f < t - .06 || x === 0 || y === 0 || x === W - 1 || y === H - 1) { o[i + 3] = 0; continue; }
-      // the blurred shape is a height map: its slope gives a surface normal
-      const gx = (Hm[i + 7] - Hm[i - 1]) / 510, gy = (Hm[i + row + 3] - Hm[i - row + 3]) / 510;
-      let nx = -gx * bump, ny = -gy * bump, nz = 1;
-      const n = Math.hypot(nx, ny, nz); nx /= n; ny /= n; nz /= n;
-      const diff = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-      const nh = Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]);
-      const spec = Math.pow(nh, 30) * 1.1 + Math.pow(nh, 8) * .1;   // hot spot + soft sheen
-      const rim = .2 + .8 * Math.pow(nz, 1.4);              // dark edge, like the balls
-      const shade = (.3 + 1.1 * diff) * rim;
-      o[i]     = Math.min(255, r * shade + 255 * spec);
-      o[i + 1] = Math.min(255, g * shade + 255 * spec);
-      o[i + 2] = Math.min(255, b * shade + 255 * spec);
-      o[i + 3] = smooth(t - .06, t + .02, f) * 255 * fadeOut;
-    }
+  if (o.size === "fit") {
+    tctx.font = `100px ${FONT}`;
+    const w = Math.max(...o.lines.map(l => tctx.measureText(l).width));
+    size = 100 * (W * .96) / w;
   }
-  ctx.putImageData(out, 0, 0);
+
+  function drawText(wet, time) {
+    tctx.clearRect(0, 0, W, H);
+    tctx.fillStyle = "#fff";
+    tctx.font = `${size.toFixed(1)}px ${FONT}`;
+    let k = 0;
+    o.lines.forEach((line, li) => {
+      const lw = tctx.measureText(line).width;
+      let x = o.cx * vw - lw / 2;
+      const base = o.top * vw + size * .85 + li * size * .95;
+      [...line].forEach(ch => {
+        const w = tctx.measureText(ch).width;
+        const ph = rnd(k, 1) * 6.28, sp = .6 + rnd(k, 2);
+        tctx.fillText(ch, x + Math.sin(time / 900 * sp + ph) * size * .015 * wet,
+                          base + Math.cos(time / 1100 * sp + ph) * size * .02 * wet);
+        x += w; k++;
+      });
+    });
+  }
+
+  function render(ms) {
+    const cyc = GROW_MS + STAY_MS + FADE_MS + GAP_MS, c = ms % cyc;
+    let life;   // 0 = only beads, 1 = full letters
+    if (reduce) life = 1;
+    else if (c < GROW_MS) life = smooth(0, GROW_MS, c);
+    else if (c < GROW_MS + STAY_MS) life = 1;
+    else if (c < GROW_MS + STAY_MS + FADE_MS) life = 1 - smooth(0, FADE_MS, c - GROW_MS - STAY_MS);
+    else life = 0;
+    life = Math.min(life, smooth(0, 1, vis));
+    const wet = reduce ? 0 : .5 + .5 * Math.sin(ms / 1700);
+
+    drawText(wet, ms);
+    // light blur = the letter shape (stays readable), heavy blur = the roundness for the 3D light
+    fctx.clearRect(0, 0, W, H); fctx.filter = `blur(${(size * .05).toFixed(2)}px)`; fctx.drawImage(txt, 0, 0); fctx.filter = "none";
+    hctx.clearRect(0, 0, W, H); hctx.filter = `blur(${(size * .09).toFixed(2)}px)`; hctx.drawImage(txt, 0, 0); hctx.filter = "none";
+    const F = fctx.getImageData(0, 0, W, H).data, Hm = hctx.getImageData(0, 0, W, H).data, px = out.data;
+
+    const t = lerp(.92, .45, life);            // high threshold leaves only round beads
+    const [r, g, b] = colorAt(ms);
+    const fadeOut = smooth(0, .35, vis);
+    const bump = 12, row = W * 4;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * row + x * 4;
+        const f = F[i + 3] / 255;
+        if (f < t - .06 || x === 0 || y === 0 || x === W - 1 || y === H - 1) { px[i + 3] = 0; continue; }
+        // the blurred shape is a height map: its slope gives a surface normal
+        const gx = (Hm[i + 7] - Hm[i - 1]) / 510, gy = (Hm[i + row + 3] - Hm[i - row + 3]) / 510;
+        let nx = -gx * bump, ny = -gy * bump, nz = 1;
+        const n = Math.hypot(nx, ny, nz); nx /= n; ny /= n; nz /= n;
+        const diff = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+        const nh = Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]);
+        const spec = Math.pow(nh, 30) * 1.1 + Math.pow(nh, 8) * .1;   // hot spot + soft sheen
+        const rim = .2 + .8 * Math.pow(nz, 1.4);                     // dark edge, like the balls
+        const shade = (.3 + 1.1 * diff) * rim;
+        px[i]     = Math.min(255, r * shade + 255 * spec);
+        px[i + 1] = Math.min(255, g * shade + 255 * spec);
+        px[i + 2] = Math.min(255, b * shade + 255 * spec);
+        px[i + 3] = smooth(t - .06, t + .02, f) * 255 * fadeOut;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+
+  return {
+    step(now) {
+      const dt = last === null ? 0 : now - last; last = now;
+      const want = o.visible();
+      if (want && vis === 0) t0 = now;              // start a fresh cycle each time it appears
+      vis = reduce ? +want : Math.min(1, Math.max(0, vis + (want ? 1 : -1) * dt / 2000));
+      if (vis === 0) { ctx.clearRect(0, 0, W, H); return; }
+      render(Math.max(0, now - t0));
+    },
+  };
 }
 
-// the phrase only lives while the balls are on the diagonal
-let showText = true, vis = 1, lastNow = null;
-document.getElementById("figure").addEventListener("click", () => {
-  showText = !showText;
-  document.body.classList.toggle("gathered", !showText);
+/* ================= page states ================= */
+const body = document.body;
+const isStory = () => body.classList.contains("story");
+const isGathered = () => body.classList.contains("gathered");
+
+const liquids = [];
+document.fonts.load(`40px ${FONT}`).then(() => {
+  // the opening phrase: only while the balls are on the diagonal
+  liquids.push(Liquid(document.getElementById("words"), {
+    lines: ["Everything, Above All Else"], wVw: 90, hVw: 30, res: 900,
+    size: 3.4, cx: 45, top: 10.5, visible: () => !isGathered() && !isStory(),
+  }));
+  // "I'm a Fighting Girl" down the video: only in the story
+  liquids.push(Liquid(document.getElementById("fight"), {
+    lines: ["I'm a Fighting Girl"], wVw: 23, hVw: 4, res: 920,
+    size: "fit", cx: 11.5, top: .2, visible: () => isStory(),
+  }));
+  requestAnimationFrame(function frame(now) {
+    if (!reduce) requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
+    liquids.forEach(l => { try { l.step(now); } catch (e) { console.warn(e); } });
+  });
 });
 
-// ---- balls: click to roll aside and show the label ----
-const STORY_HTML = "";   // the text that appears with the video (to be added)
-document.querySelectorAll(".ball").forEach(ball => {
+const figure = document.getElementById("figure"), video = figure.querySelector("video");
+const balls = [...document.querySelectorAll(".ball")];
+
+// clicking the figure: diagonal <-> column. In the story, clicking the video goes back to the column.
+figure.addEventListener("click", () => {
+  if (isStory()) { leaveStory(); return; }
+  balls.forEach(b => b.classList.remove("open"));
+  body.classList.toggle("gathered");
+});
+
+balls.forEach(ball => {
   const img = ball.querySelector("img"), label = ball.querySelector(".label");
+  // click a ball: it rolls aside and shows its label
   img.addEventListener("click", e => {
     e.stopPropagation();
-    // roll just past the end of the label; spin as much as a real ball would
+    if (isStory()) return;
     const d = label.offsetWidth + img.offsetWidth * .5;
     ball.style.setProperty("--roll", d + "px");
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
     ball.classList.toggle("open");
   });
-  label.addEventListener("click", e => {
-    e.preventDefault(); e.stopPropagation();
-    const fig = document.getElementById("figure"), v = fig.querySelector("video");
-    const toVideo = !fig.classList.contains("video");
-    fig.classList.toggle("video", toVideo);
-    if (toVideo) { v.currentTime = 0; v.play(); } else v.pause();
-    const story = document.getElementById("story");
-    story.innerHTML = STORY_HTML;
-    story.classList.toggle("show", toVideo && STORY_HTML !== "");
-  });
+  // click a label: the video and the texts come in, the balls roll over to the texts
+  label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); enterStory(); });
 });
 
-let t0;
-function frame(now) {
-  const dt = lastNow === null ? 0 : now - lastNow; lastNow = now;
-  // melt away / grow back over about two seconds
-  vis = reduce ? +showText : Math.min(1, Math.max(0, vis + (showText ? 1 : -1) * dt / 2000));
-  if (!reduce) requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
-  if (vis === 0) { ctx.clearRect(0, 0, W, H); return; }
-  try { render(Math.max(0, now - t0)); } catch (e) { console.warn(e); }
+const vwToPx = v => parseFloat(v) * innerWidth / 100;
+
+function enterStory() {
+  balls.forEach(b => {
+    // turn each ball by as much as it will roll, so it looks like it rolls there
+    const r = b.getBoundingClientRect(), d = r.width;
+    const cs = getComputedStyle(b);
+    const tx = vwToPx(cs.getPropertyValue("--x2")), ty = vwToPx(cs.getPropertyValue("--y2"));
+    const dx = tx - (r.left + scrollX), dy = ty - (r.top + scrollY);
+    const dist = Math.hypot(dx, dy) * (dx < 0 ? -1 : 1);
+    b.style.setProperty("--turn", (dist / (Math.PI * d) * 360).toFixed(0) + "deg");
+    b.classList.remove("open");
+  });
+  body.classList.add("story", "gathered");
+  video.currentTime = 0; video.play();
 }
-addEventListener("resize", setup);
-document.fonts.load(`40px ${FONT}`).then(() => {
-  setup();
-  t0 = performance.now();
-  requestAnimationFrame(frame);
-});
+
+function leaveStory() {
+  body.classList.add("returning");
+  body.classList.remove("story");
+  video.pause();
+  setTimeout(() => body.classList.remove("returning"), 3500);
+}
 </script>
 </body>
 </html>
