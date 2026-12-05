@@ -36,8 +36,6 @@
   .story-el { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   body.story .story-el { opacity: 1; pointer-events: auto; transition-delay: .6s; }
 
-  /* "I'm a Fighting Girl", glossy liquid letters running down the video */
-  #fight { left: 32.4vw; top: 24.4vw; width: 23vw; height: 4vw; transform: rotate(90deg); z-index: 3; pointer-events: none !important; }
 
   #story-text {
     left: 5.9vw; top: 12.4vw; width: 22.5vw; z-index: 3;
@@ -47,7 +45,7 @@
     user-select: text;
   }
   #story-text p { margin: 0 0 1.5vw; }
-  .hl { font-family: "Accent", "Arial Rounded MT Bold", "Futura", sans-serif; font-size: 1.75vw; line-height: 1.12; }
+  .hl { font-family: "Accent", "Arial Rounded MT Bold", "Futura", sans-serif; font-size: 1em; line-height: inherit; }
 
   #links {
     left: 72vw; top: 5.8vw; width: 26.25vw; height: 28.8vw; z-index: 3;
@@ -59,7 +57,6 @@
   #links h2 { margin: 0 0 1.2vw; text-align: center; font: 2.4vw/1 "Accent", "Arial Rounded MT Bold", sans-serif; }
   #links ul { list-style: none; margin: 0; padding: 0; }
   #links li { margin: 0 0 .85vw; }
-  #links .hl { font-size: 1.5vw; }
   #links li::before { content: "• "; }
   #links a { color: inherit; text-decoration: none; }
   #links a:hover { text-decoration: underline; }
@@ -124,23 +121,21 @@
   <video src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
 </div>
 
-<canvas id="fight" class="abs story-el" aria-hidden="true"></canvas>
-<p class="sr">I'm a Fighting Girl</p>
 
 <div id="story-text" class="abs story-el">
   <p>Every day, people in Russia live in danger of being prosecuted for their opinions, especially those they publish online. For anyone in my circles, it is hard to be different and not be afraid of the state.</p>
   <p>On 28 August 2025, <span class="hl">my partner was arrested for a poem</span> he had published online. He spent more than nine months in prison.</p>
-  <p>I organised our prison wedding and became his lay defender. <span class="hl">I spent whole days at Kresty-2 (СИЗО «Кресты-2»,</span> a pre-trial detention centre). Whatever the weather, however ill I felt, I was on my way to the prison.</p>
+  <p>I organised our prison wedding and became his lay defender. <span class="hl">I spent whole days at Kresty-2</span> (SIZO Kresty-2, a pre-trial detention centre). Whatever the weather, however ill I felt, I was on my way to the prison.</p>
 </div>
 
 <div id="links" class="abs story-el">
   <h2>LINKS</h2>
   <ul>
-    <li><a class="hl" href="https://memopzk.org/" target="_blank" rel="noopener">Memorial</a> (Поддержка политзаключённых. Мемориал; EN/RU). Lists of political prisoners and case news.</li>
+    <li><a class="hl" href="https://memopzk.org/" target="_blank" rel="noopener">Memorial</a> (Political Prisoners Support. Memorial; EN/RU). Lists of political prisoners and case news.</li>
     <li><a class="hl" href="https://en.ovdinfo.org/" target="_blank" rel="noopener">OVD-Info</a> (EN). News and data on political persecution, plus a legal aid helpline.</li>
-    <li><a class="hl" href="https://wallswillfall.com/" target="_blank" rel="noopener">Walls Will Fall / Стены рушатся</a> (RU). How to write letters to political prisoners.</li>
-    <li><a class="hl" href="https://zaodno.org/" target="_blank" rel="noopener">Заодно</a> (RU). Crowdfunding, including campaigns for prisoners.</li>
-    <li><a class="hl" href="https://dept.one/" target="_blank" rel="noopener">Первый отдел</a> (RU). Legal and humanitarian aid.</li>
+    <li><a class="hl" href="https://wallswillfall.com/" target="_blank" rel="noopener">Walls Will Fall</a> (RU). How to write letters to political prisoners.</li>
+    <li><a class="hl" href="https://zaodno.org/" target="_blank" rel="noopener">Zaodno</a> (“Together”; RU). Crowdfunding, including campaigns for prisoners.</li>
+    <li><a class="hl" href="https://dept.one/" target="_blank" rel="noopener">Department One</a> (RU). Legal and humanitarian aid.</li>
   </ul>
 </div>
 
@@ -280,11 +275,6 @@ document.fonts.load(`40px ${FONT}`).then(() => {
     lines: ["Everything, Above All Else"], wVw: 90, hVw: 30, res: 900,
     size: 3.4, cx: 45, top: 10.5, visible: () => !isGathered() && !isStory(),
   }));
-  // "I'm a Fighting Girl" down the video: only in the story
-  liquids.push(Liquid(document.getElementById("fight"), {
-    lines: ["I'm a Fighting Girl"], wVw: 23, hVw: 4, res: 920,
-    size: "fit", cx: 11.5, top: .2, visible: () => isStory(),
-  }));
   requestAnimationFrame(function frame(now) {
     if (!reduce) requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
     liquids.forEach(l => { try { l.step(now); } catch (e) { console.warn(e); } });
@@ -330,7 +320,7 @@ function enterStory() {
     b.classList.remove("open");
   });
   body.classList.add("story", "gathered");
-  video.currentTime = 0; video.play();
+  video.currentTime = 0; video.play().catch(() => {});   // the browser may refuse while the tab is hidden
 }
 
 function leaveStory() {
