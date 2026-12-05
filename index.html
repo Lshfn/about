@@ -27,18 +27,29 @@
 
   #figure { left: 40.8vw; top: 15.25vw; height: 22vw; z-index: 2; }
 
-  .sphere { width: 2.5vw; height: 2.5vw; z-index: 2; }
-  #s1 { left: 29.85vw; top: 27vw; }
-  #s2 { left: 35.45vw; top: 32.55vw; }
-  #s3 { left: 41.05vw; top: 38.15vw; }
-  #s4 { left: 46.6vw;  top: 43.75vw; }
-  #s5 { left: 52.2vw;  top: 49.3vw; }
-  #s6 { left: 57.75vw; top: 54.9vw; }
+  /* the balls start on the diagonal, then slowly drift into a column around the figure */
+  .sphere {
+    width: 2.5vw; height: 2.5vw; z-index: 2;
+    left: var(--x0); top: var(--y0);
+    animation: gather 9s cubic-bezier(.45, 0, .2, 1) forwards;
+    animation-delay: calc(1.5s + var(--i) * .5s);
+  }
+  @keyframes gather { to { left: var(--x1); top: var(--y1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sphere { animation: none; left: var(--x1); top: var(--y1); }
+  }
+  /*            start (diagonal)               end (column)                 */
+  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.3vw;  --y1: 7.6vw;  --i: 1; } /* blue    */
+  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.1vw;  --y1: 11.1vw; --i: 2; } /* green   */
+  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 48vw;    --y1: 38.6vw; --i: 3; } /* magenta */
+  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 48.15vw; --y1: 42.6vw; --i: 4; } /* teal    */
+  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 48.2vw;  --y1: 47.5vw; --i: 5; } /* yellow  */
+  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.05vw; --y1: 3.9vw;  --i: 0; } /* purple  */
 </style>
 </head>
 <body>
 
-<h1 class="sr">there are things that didn't find its place elsewhere</h1>
+<h1 class="sr">Everything, Above All Else</h1>
 <canvas id="words" class="abs" aria-hidden="true"></canvas>
 
 <img id="figure" class="abs" src="about_github/figure.gif" alt="">
@@ -52,11 +63,11 @@
 
 <script>
 /* ================= settings ================= */
-const LINES     = ["there are things that didn't find", "its place elsewhere"];
+const LINES     = ["Everything, Above All Else"];
 const FONT      = '"Bastard"';
 const SIZE_VW   = 5.2;    // letter size in vw (the original red line was 1.8vw)
 const CENTER_VW = 49;     // horizontal centre of the text, in vw
-const TOP_VW    = 9.5;     // top of the first line, in vw
+const TOP_VW    = 14.3;    // top of the first line, in vw
 // one cycle: glossy beads -> letters -> beads
 const GROW_MS = 2200, STAY_MS = 7000, FADE_MS = 2200, GAP_MS = 600;
 // the colours of the six balls (blue, green, magenta, teal, yellow, purple)
