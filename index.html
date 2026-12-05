@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>new</title>
+<style>
+  @font-face {
+    font-family: "Bastard";
+    src: url("Bastard-260f5osoc5.ttf") format("truetype");
+    font-display: block;
+  }
+  html, body { margin: 0; background: #fff; }
+  body { position: relative; min-height: 60vw; overflow-x: hidden; }
+
+  /* everything is placed in vw, like a hotglue canvas that scales with the window */
+  .abs { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
+
+  /* the sentence, drawn as liquid letters, behind the figure */
+  #words {
+    left: 4vw; top: 1vw;
+    width: 90vw; height: 30vw;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+
+  #figure { left: 40.8vw; top: 15.25vw; height: 22vw; z-index: 2; }
+
+  .sphere { width: 2.5vw; height: 2.5vw; z-index: 2; }
+  #s1 { left: 29.85vw; top: 27vw; }
+  #s2 { left: 35.45vw; top: 32.55vw; }
+  #s3 { left: 41.05vw; top: 38.15vw; }
+  #s4 { left: 46.6vw;  top: 43.75vw; }
+  #s5 { left: 52.2vw;  top: 49.3vw; }
+  #s6 { left: 57.75vw; top: 54.9vw; }
+</style>
+</head>
+<body>
+
+<h1 class="sr">there are things that didn't find its place elsewhere</h1>
+<canvas id="words" class="abs" aria-hidden="true"></canvas>
+
+<img id="figure" class="abs" src="about_github/figure.gif" alt="">
+
+<img id="s1" class="abs sphere" src="about_github/sphere_blue.png" alt="">
+<img id="s2" class="abs sphere" src="about_github/sphere_green.png" alt="">
+<img id="s3" class="abs sphere" src="about_github/sphere_magenta.png" alt="">
+<img id="s4" class="abs sphere" src="about_github/sphere_teal.png" alt="">
+<img id="s5" class="abs sphere" src="about_github/sphere_yellow.png" alt="">
+<img id="s6" class="abs sphere" src="about_github/sphere_purple.png" alt="">
+
+<script>
+/* ================= settings ================= */
+const LINES     = ["there are things that didn't find", "its place elsewhere"];
+const FONT      = '"Bastard"';
+const SIZE_VW   = 5.2;    // letter size in vw (the original red line was 1.8vw)
+const CENTER_VW = 49;     // horizontal centre of the text, in vw
+const TOP_VW    = 9.5;     // top of the first line, in vw
+// one cycle: glossy beads -> letters -> beads
+const GROW_MS = 2200, STAY_MS = 7000, FADE_MS = 2200, GAP_MS = 600;
+// the colours of the six balls (blue, green, magenta, teal, yellow, purple)
+const PALETTE  = [[52, 64, 178], [128, 162, 44], [176, 50, 166], [44, 164, 158], [172, 168, 42], [118, 70, 182]];
+const COLOR_MS = 3500;    // time to drift from one ball colour to the next
+const RES      = 900;     // canvas pixels across
+// light comes from the top left, like the highlights on the balls
+const LIGHT = (() => { const v = [-.55, -.62, .56], n = Math.hypot(...v); return v.map(x => x / n); })();
+const HALF  = (() => { const v = [LIGHT[0], LIGHT[1], LIGHT[2] + 1], n = Math.hypot(...v); return v.map(x => x / n); })();
+
+/* ================= renderer ================= */
+const cv = document.getElementById("words");
+const ctx = cv.getContext("2d", { willReadFrequently: true });
+const txt = document.createElement("canvas"), tctx = txt.getContext("2d");
+const fld = document.createElement("canvas"), fctx = fld.getContext("2d", { willReadFrequently: true });
+const hgt = document.createElement("canvas"), hctx = hgt.getContext("2d", { willReadFrequently: true });
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, vw, out;
+
+function setup() {
+  // the canvas is always 90vw x 30vw, so its shape never depends on a measurement
+  W = RES; H = Math.round(RES / 3);
+  vw = W / 90;                         // canvas pixels per vw (canvas is 90vw wide)
+  [cv, txt, fld, hgt].forEach(c => { c.width = W; c.height = H; });
+  out = ctx.createImageData(W, H);
+}
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function colorAt(ms) {
+  const f = (ms / COLOR_MS) % PALETTE.length, i = Math.floor(f), t = f - i, e = t * t * (3 - 2 * t);
+  const a = PALETTE[i], b = PALETTE[(i + 1) % PALETTE.length];
+  return [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)];
+}
+
+function drawText(wet, time) {
+  tctx.clearRect(0, 0, W, H);
+  tctx.fillStyle = "#fff";
+  const size = SIZE_VW * vw;
+  tctx.font = `${size.toFixed(1)}px ${FONT}`;
+  tctx.textBaseline = "alphabetic";
+  let k = 0;
+  LINES.forEach((line, li) => {
+    const lw = tctx.measureText(line).width;
+    let x = (CENTER_VW - 4) * vw - lw / 2;        // canvas starts at 4vw
+    const base = (TOP_VW - 1) * vw + size * .85 + li * size * .95;
+    [...line].forEach(ch => {
+      const w = tctx.measureText(ch).width;
+      const ph = rnd(k, 1) * 6.28, sp = .6 + rnd(k, 2);
+      const dx = Math.sin(time / 900 * sp + ph) * size * .015 * wet;
+      const dy = Math.cos(time / 1100 * sp + ph) * size * .02 * wet;
+      tctx.fillText(ch, x + dx, base + dy);
+      x += w; k++;
+    });
+  });
+}
+
+function render(ms) {
+  // where are we in the cycle
+  const cyc = GROW_MS + STAY_MS + FADE_MS + GAP_MS, c = ms % cyc;
+  let life;   // 0 = only drops, 1 = full letters
+  if (reduce) life = 1;
+  else if (c < GROW_MS) life = smooth(0, GROW_MS, c);
+  else if (c < GROW_MS + STAY_MS) life = 1;
+  else if (c < GROW_MS + STAY_MS + FADE_MS) life = 1 - smooth(0, FADE_MS, c - GROW_MS - STAY_MS);
+  else life = 0;
+  const wet = reduce ? 0 : .5 + .5 * Math.sin(ms / 1700);   // gentle breathing of the letters
+
+  drawText(wet, ms);
+  const size = SIZE_VW * vw;
+  fctx.clearRect(0, 0, W, H);
+  // light blur = the letter shape (stays readable), heavy blur = the roundness for the 3D light
+  fctx.filter = `blur(${(size * .05).toFixed(2)}px)`;
+  fctx.drawImage(txt, 0, 0);
+  fctx.filter = "none";
+  hctx.clearRect(0, 0, W, H);
+  hctx.filter = `blur(${(size * .09).toFixed(2)}px)`;
+  hctx.drawImage(txt, 0, 0);
+  hctx.filter = "none";
+  const F = fctx.getImageData(0, 0, W, H).data, Hm = hctx.getImageData(0, 0, W, H).data, o = out.data;
+
+  const t = lerp(.92, .45, life);            // high threshold leaves only round beads
+  const [r, g, b] = colorAt(ms);
+  const bump = 12;                          // how domed the letters are
+  const row = W * 4;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * row + x * 4;
+      const f = F[i + 3] / 255;
+      if (f < t - .06 || x === 0 || y === 0 || x === W - 1 || y === H - 1) { o[i + 3] = 0; continue; }
+      // the blurred shape is a height map: its slope gives a surface normal
+      const gx = (Hm[i + 7] - Hm[i - 1]) / 510, gy = (Hm[i + row + 3] - Hm[i - row + 3]) / 510;
+      let nx = -gx * bump, ny = -gy * bump, nz = 1;
+      const n = Math.hypot(nx, ny, nz); nx /= n; ny /= n; nz /= n;
+      const diff = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+      const nh = Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]);
+      const spec = Math.pow(nh, 30) * 1.1 + Math.pow(nh, 8) * .1;   // hot spot + soft sheen
+      const rim = .2 + .8 * Math.pow(nz, 1.4);              // dark edge, like the balls
+      const shade = (.3 + 1.1 * diff) * rim;
+      o[i]     = Math.min(255, r * shade + 255 * spec);
+      o[i + 1] = Math.min(255, g * shade + 255 * spec);
+      o[i + 2] = Math.min(255, b * shade + 255 * spec);
+      o[i + 3] = smooth(t - .06, t + .02, f) * 255;
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+
+let t0;
+function frame(now) {
+  if (!reduce) requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
+  try { render(Math.max(0, now - t0)); } catch (e) { console.warn(e); }
+}
+addEventListener("resize", setup);
+document.fonts.load(`40px ${FONT}`).then(() => {
+  setup();
+  t0 = performance.now();
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
