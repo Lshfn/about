@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>new</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@1&display=swap" rel="stylesheet">
 <style>
   @font-face {
     font-family: "Bastard";
@@ -25,25 +28,55 @@
   }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 
-  #figure { left: 40.8vw; top: 15.25vw; height: 22vw; z-index: 2; cursor: pointer; }
+  /* the figure: the gif, or the video once a label has been clicked. centred on 48.5vw */
+  #figure { left: 48.5vw; top: 15.25vw; height: 22vw; transform: translateX(-50%); z-index: 2; cursor: pointer; }
+  #figure img, #figure video { height: 100%; width: auto; display: block; }
+  #figure video { display: none; }
+  #figure.video img { display: none; }
+  #figure.video video { display: block; }
+
+  /* the text that comes with the video (filled in later) */
+  #story { left: 66vw; top: 16vw; width: 24vw; z-index: 3; display: none;
+           font: italic 1.2vw/1.25 "Libre Caslon Text", Georgia, serif; color: #e4252b; }
+  #story.show { display: block; }
 
   /* the balls sit on the diagonal; clicking the figure sends them slowly into a column
      around her (click again and they drift back) */
-  .sphere {
-    width: 2.5vw; height: 2.5vw; z-index: 2;
+  .ball {
+    width: 2.5vw; height: 2.5vw; z-index: 4;
     left: var(--x0); top: var(--y0);
     transition: left 9s cubic-bezier(.45, 0, .2, 1), top 9s cubic-bezier(.45, 0, .2, 1);
     transition-delay: calc(var(--i) * .5s);
   }
-  body.gathered .sphere { left: var(--x1); top: var(--y1); }
-  @media (prefers-reduced-motion: reduce) { .sphere { transition: none; } }
-  /*            start (diagonal)               end (column)                 */
-  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.3vw;  --y1: 7.6vw;  --i: 1; } /* blue    */
-  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.1vw;  --y1: 11.1vw; --i: 2; } /* green   */
-  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 48vw;    --y1: 38.6vw; --i: 3; } /* magenta */
-  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 48.15vw; --y1: 42.6vw; --i: 4; } /* teal    */
-  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 48.2vw;  --y1: 47.5vw; --i: 5; } /* yellow  */
-  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.05vw; --y1: 3.9vw;  --i: 0; } /* purple  */
+  body.gathered .ball { left: var(--x1); top: var(--y1); }
+  @media (prefers-reduced-motion: reduce) { .ball { transition: none; } }
+
+  /* clicking a ball rolls it aside and uncovers its label */
+  .ball img {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%; display: block; cursor: pointer;
+    transition: transform 1.1s cubic-bezier(.3, .7, .25, 1);
+  }
+  .ball.open img { transform: translateX(var(--roll, 12vw)) rotate(var(--spin, 540deg)); }
+  .ball .label {
+    position: absolute; z-index: 1;
+    left: .2vw; top: 50%; transform: translateY(-50%);
+    white-space: nowrap;
+    font: italic 1.25vw/1 "Libre Caslon Text", Georgia, serif;
+    color: #e4252b; text-decoration: none;
+    opacity: 0; pointer-events: none;
+    transition: opacity .5s ease .25s;
+  }
+  .ball.open .label { opacity: 1; pointer-events: auto; }
+  .ball .label:hover { text-decoration: underline; }
+
+  /*            start (diagonal)               end (column, 3.6vw apart, centred on the figure) */
+  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --i: 0; } /* purple  */
+  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --i: 1; } /* blue    */
+  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --i: 2; } /* green   */
+  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --i: 3; } /* magenta */
+  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --i: 4; } /* teal    */
+  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --i: 5; } /* yellow  */
 </style>
 </head>
 <body>
@@ -51,14 +84,37 @@
 <h1 class="sr">Everything, Above All Else</h1>
 <canvas id="words" class="abs" aria-hidden="true"></canvas>
 
-<img id="figure" class="abs" src="about_github/figure.gif" alt="">
+<div id="figure" class="abs">
+  <img src="about_github/figure.gif" alt="">
+  <video src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
+</div>
 
-<img id="s1" class="abs sphere" src="about_github/sphere_blue.png" alt="">
-<img id="s2" class="abs sphere" src="about_github/sphere_green.png" alt="">
-<img id="s3" class="abs sphere" src="about_github/sphere_magenta.png" alt="">
-<img id="s4" class="abs sphere" src="about_github/sphere_teal.png" alt="">
-<img id="s5" class="abs sphere" src="about_github/sphere_yellow.png" alt="">
-<img id="s6" class="abs sphere" src="about_github/sphere_purple.png" alt="">
+<div id="story" class="abs"></div>
+
+<div id="s1" class="abs ball">
+  <a class="label" href="#">me as a lay defender</a>
+  <img src="about_github/sphere_blue.png" alt="blue ball">
+</div>
+<div id="s2" class="abs ball">
+  <a class="label" href="#">me as a lay defender</a>
+  <img src="about_github/sphere_green.png" alt="green ball">
+</div>
+<div id="s3" class="abs ball">
+  <a class="label" href="#">me as a lay defender</a>
+  <img src="about_github/sphere_magenta.png" alt="magenta ball">
+</div>
+<div id="s4" class="abs ball">
+  <a class="label" href="#">me as a lay defender</a>
+  <img src="about_github/sphere_teal.png" alt="teal ball">
+</div>
+<div id="s5" class="abs ball">
+  <a class="label" href="#">me as a lay defender</a>
+  <img src="about_github/sphere_yellow.png" alt="yellow ball">
+</div>
+<div id="s6" class="abs ball">
+  <a class="label" href="#">me as a lay defender</a>
+  <img src="about_github/sphere_purple.png" alt="purple ball">
+</div>
 
 <script>
 /* ================= settings ================= */
@@ -184,6 +240,30 @@ let showText = true, vis = 1, lastNow = null;
 document.getElementById("figure").addEventListener("click", () => {
   showText = !showText;
   document.body.classList.toggle("gathered", !showText);
+});
+
+// ---- balls: click to roll aside and show the label ----
+const STORY_HTML = "";   // the text that appears with the video (to be added)
+document.querySelectorAll(".ball").forEach(ball => {
+  const img = ball.querySelector("img"), label = ball.querySelector(".label");
+  img.addEventListener("click", e => {
+    e.stopPropagation();
+    // roll just past the end of the label; spin as much as a real ball would
+    const d = label.offsetWidth + img.offsetWidth * .5;
+    ball.style.setProperty("--roll", d + "px");
+    ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
+    ball.classList.toggle("open");
+  });
+  label.addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    const fig = document.getElementById("figure"), v = fig.querySelector("video");
+    const toVideo = !fig.classList.contains("video");
+    fig.classList.toggle("video", toVideo);
+    if (toVideo) { v.currentTime = 0; v.play(); } else v.pause();
+    const story = document.getElementById("story");
+    story.innerHTML = STORY_HTML;
+    story.classList.toggle("show", toVideo && STORY_HTML !== "");
+  });
 });
 
 let t0;
