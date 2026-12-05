@@ -25,19 +25,18 @@
   }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 
-  #figure { left: 40.8vw; top: 15.25vw; height: 22vw; z-index: 2; }
+  #figure { left: 40.8vw; top: 15.25vw; height: 22vw; z-index: 2; cursor: pointer; }
 
-  /* the balls start on the diagonal, then slowly drift into a column around the figure */
+  /* the balls sit on the diagonal; clicking the figure sends them slowly into a column
+     around her (click again and they drift back) */
   .sphere {
     width: 2.5vw; height: 2.5vw; z-index: 2;
     left: var(--x0); top: var(--y0);
-    animation: gather 9s cubic-bezier(.45, 0, .2, 1) forwards;
-    animation-delay: calc(1.5s + var(--i) * .5s);
+    transition: left 9s cubic-bezier(.45, 0, .2, 1), top 9s cubic-bezier(.45, 0, .2, 1);
+    transition-delay: calc(var(--i) * .5s);
   }
-  @keyframes gather { to { left: var(--x1); top: var(--y1); } }
-  @media (prefers-reduced-motion: reduce) {
-    .sphere { animation: none; left: var(--x1); top: var(--y1); }
-  }
+  body.gathered .sphere { left: var(--x1); top: var(--y1); }
+  @media (prefers-reduced-motion: reduce) { .sphere { transition: none; } }
   /*            start (diagonal)               end (column)                 */
   #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.3vw;  --y1: 7.6vw;  --i: 1; } /* blue    */
   #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.1vw;  --y1: 11.1vw; --i: 2; } /* green   */
@@ -65,9 +64,9 @@
 /* ================= settings ================= */
 const LINES     = ["Everything, Above All Else"];
 const FONT      = '"Bastard"';
-const SIZE_VW   = 5.2;    // letter size in vw (the original red line was 1.8vw)
+const SIZE_VW   = 3.4;    // letter size in vw (the original red line was 1.8vw)
 const CENTER_VW = 49;     // horizontal centre of the text, in vw
-const TOP_VW    = 14.3;    // top of the first line, in vw
+const TOP_VW    = 11.5;    // top of the first line, in vw
 // one cycle: glossy beads -> letters -> beads
 const GROW_MS = 2200, STAY_MS = 7000, FADE_MS = 2200, GAP_MS = 600;
 // the colours of the six balls (blue, green, magenta, teal, yellow, purple)
@@ -136,6 +135,7 @@ function render(ms) {
   else if (c < GROW_MS + STAY_MS) life = 1;
   else if (c < GROW_MS + STAY_MS + FADE_MS) life = 1 - smooth(0, FADE_MS, c - GROW_MS - STAY_MS);
   else life = 0;
+  life = Math.min(life, smooth(0, 1, vis));     // clicking the figure melts the phrase into beads
   const wet = reduce ? 0 : .5 + .5 * Math.sin(ms / 1700);   // gentle breathing of the letters
 
   drawText(wet, ms);
@@ -153,6 +153,7 @@ function render(ms) {
 
   const t = lerp(.92, .45, life);            // high threshold leaves only round beads
   const [r, g, b] = colorAt(ms);
+  const fadeOut = smooth(0, .35, vis);       // the last beads fade away
   const bump = 12;                          // how domed the letters are
   const row = W * 4;
   for (let y = 0; y < H; y++) {
@@ -172,15 +173,26 @@ function render(ms) {
       o[i]     = Math.min(255, r * shade + 255 * spec);
       o[i + 1] = Math.min(255, g * shade + 255 * spec);
       o[i + 2] = Math.min(255, b * shade + 255 * spec);
-      o[i + 3] = smooth(t - .06, t + .02, f) * 255;
+      o[i + 3] = smooth(t - .06, t + .02, f) * 255 * fadeOut;
     }
   }
   ctx.putImageData(out, 0, 0);
 }
 
+// the phrase only lives while the balls are on the diagonal
+let showText = true, vis = 1, lastNow = null;
+document.getElementById("figure").addEventListener("click", () => {
+  showText = !showText;
+  document.body.classList.toggle("gathered", !showText);
+});
+
 let t0;
 function frame(now) {
+  const dt = lastNow === null ? 0 : now - lastNow; lastNow = now;
+  // melt away / grow back over about two seconds
+  vis = reduce ? +showText : Math.min(1, Math.max(0, vis + (showText ? 1 : -1) * dt / 2000));
   if (!reduce) requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
+  if (vis === 0) { ctx.clearRect(0, 0, W, H); return; }
   try { render(Math.max(0, now - t0)); } catch (e) { console.warn(e); }
 }
 addEventListener("resize", setup);
