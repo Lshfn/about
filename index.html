@@ -23,12 +23,39 @@
   /* the opening phrase, drawn as glossy liquid letters, behind the figure */
   #words { left: 4vw; top: 1vw; width: 90vw; height: 30vw; z-index: 1; pointer-events: none; }
 
-  /* the figure: the gif, or the video in the story */
+  /* the figure: her video on repeat, or the utena video in the story */
   #figure { left: 48.5vw; top: 15.25vw; height: 22vw; transform: translateX(-50%); z-index: 2; cursor: pointer; }
-  #figure img, #figure video { height: 100%; width: auto; display: block; }
-  #figure video { display: none; }
-  body.story #figure img { display: none; }
-  body.story #figure video { display: block; }
+  #figure video { height: 100%; width: auto; display: block; }
+  #figure #story-video { display: none; }
+  body.story #figure #main-video { display: none; }
+  body.story #figure #story-video { display: block; }
+
+  /* the caption under her: opens the round videos */
+  #part {
+    left: 48.5vw; top: 34.6vw; transform: translateX(-50%); z-index: 5;
+    white-space: nowrap; cursor: pointer;
+    font: 1.25vw/1.4 "Main", Georgia, serif; color: var(--purple);
+    text-decoration: none;
+  }
+  #part:hover { text-decoration: underline; }
+  body.story #part { top: 37.8vw; }   /* under the wider utena video */
+
+  /* everything on the page fades out when the round videos come in */
+  .page-el { transition: opacity 1s ease; }
+  body.circles .page-el { opacity: 0 !important; pointer-events: none !important; transition-delay: 0s; }
+
+  /* ---------- the round videos ---------- */
+  #circles { position: absolute; left: 0; top: 0; width: 100vw; height: 60vw; z-index: 10; pointer-events: none; }
+  body.circles #circles { pointer-events: auto; cursor: pointer; }
+  .circle {
+    position: absolute; width: var(--d); height: var(--d);
+    border-radius: 50%; overflow: hidden; display: block; object-fit: cover;
+    opacity: 0; transform: scale(.2);
+    transition: opacity .6s ease, transform .9s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s;
+  }
+  body.circles .circle { opacity: 1; transform: scale(1); transition-delay: var(--delay); }
+  body.circles .circle:hover { transform: scale(1.08); transition-delay: 0s; }
+  .circle.sound { box-shadow: 0 0 0 .35vw #ff4fc0; }
 
   /* ---------- the story (appears after clicking a label) ---------- */
   .story-el { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
@@ -44,9 +71,12 @@
   }
   #story-text p { margin: 0 0 1.5vw; }
   .hl { font-family: "Accent", Georgia, serif; font-style: italic; font-size: 1em; line-height: inherit; }
+  /* the accent words: on hover they turn pink and grow a little */
+  .hl { transition: font-size .35s ease, color .35s ease; }
+  .hl:hover { color: #ff4fc0; font-size: 1.1em; }
 
   #links {
-    left: 72vw; top: 5.8vw; width: 26.25vw; height: 28.8vw; z-index: 3;
+    left: 70.5vw; top: 5.8vw; width: 28.5vw; height: 28.8vw; z-index: 3;
     box-sizing: border-box; padding: 1vw 1.4vw;
     background: #000; color: var(--purple);
     font: 1.2vw/1.35 "Main", Georgia, serif;
@@ -57,7 +87,6 @@
   #links li { margin: 0 0 .85vw; }
   #links li::before { content: "• "; }
   #links a { color: inherit; text-decoration: none; }
-  #links a:hover { text-decoration: underline; }
 
   /* ---------- the balls ----------
      diagonal -> (click the figure) column around her -> (click a label) they roll to the texts */
@@ -102,31 +131,37 @@
 
   /*        diagonal                       column (3.6vw apart)         story (by the texts)          */
   #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 9vw;     --i: 0; } /* purple  */
-  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 69.65vw; --y2: 5vw;     --i: 1; } /* blue    */
-  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 69.65vw; --y2: 8.6vw;   --i: 2; } /* green   */
-  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 92.5vw;  --y2: 34.75vw; --i: 3; } /* magenta */
-  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 88.9vw;  --y2: 34.75vw; --i: 4; } /* teal    */
-  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 85.3vw;  --y2: 34.75vw; --i: 5; } /* yellow  */
+  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 67.9vw;  --y2: 5vw;      --i: 1; } /* blue    */
+  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 67.9vw;  --y2: 8.6vw;   --i: 2; } /* green   */
+  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 94vw;    --y2: 34.75vw; --i: 3; } /* magenta */
+  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 90.4vw;  --y2: 34.75vw; --i: 4; } /* teal    */
+  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 86.8vw;  --y2: 34.75vw; --i: 5; } /* yellow  */
 </style>
 </head>
 <body>
 
 <h1 class="sr">Everything, Above All Else</h1>
-<canvas id="words" class="abs" aria-hidden="true"></canvas>
+<canvas id="words" class="abs page-el" aria-hidden="true"></canvas>
 
-<div id="figure" class="abs">
-  <img src="about_github/figure.gif" alt="">
-  <video src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
+<div id="figure" class="abs page-el">
+  <video id="main-video" autoplay muted loop playsinline aria-label="me">
+    <source src="about_github/main_hevc.mov" type='video/mp4; codecs="hvc1"'>
+    <source src="about_github/main.webm" type="video/webm">
+  </video>
+  <video id="story-video" src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
 </div>
+<a id="part" class="abs page-el" href="#">this is my part of the story</a>
+
+<div id="circles" aria-label="round videos"></div>
 
 
-<div id="story-text" class="abs story-el">
-  <p>Every day, people in Russia live in danger of being prosecuted for their opinions, especially those they publish online. For anyone in my circles, it is hard to be different and not be afraid of the state.</p>
+<div id="story-text" class="abs story-el page-el">
+  <p>Every day in Russia, people are put on trial for their opinions, most often for words they post online.</p>
   <p>On 28 August 2025, <span class="hl">my partner was arrested for a poem</span> he had published online. He spent more than nine months in prison.</p>
   <p>I organised our prison wedding and became his lay defender. <span class="hl">I spent whole days at Kresty-2</span> (SIZO Kresty-2, a pre-trial detention centre). Whatever the weather, however ill I felt, I was on my way to the prison.</p>
 </div>
 
-<div id="links" class="abs story-el">
+<div id="links" class="abs story-el page-el">
   <h2>LINKS</h2>
   <ul>
     <li><a class="hl" href="https://memopzk.org/" target="_blank" rel="noopener">Memorial</a> (Political Prisoners Support. Memorial; EN/RU). Lists of political prisoners and case news.</li>
@@ -137,12 +172,12 @@
   </ul>
 </div>
 
-<div id="s1" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
-<div id="s2" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball"></div>
-<div id="s3" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
-<div id="s4" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
-<div id="s5" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
-<div id="s6" class="abs ball"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
+<div id="s1" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
+<div id="s2" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball"></div>
+<div id="s3" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
+<div id="s4" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
+<div id="s5" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
+<div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
 /* ================= shared settings for the glossy liquid letters ================= */
@@ -279,7 +314,7 @@ document.fonts.load(`40px ${FONT}`).then(() => {
   });
 });
 
-const figure = document.getElementById("figure"), video = figure.querySelector("video");
+const figure = document.getElementById("figure"), video = document.getElementById("story-video");
 const balls = [...document.querySelectorAll(".ball")];
 
 // clicking the figure: diagonal <-> column. In the story, clicking the video goes back to the column.
@@ -327,6 +362,55 @@ function leaveStory() {
   video.pause();
   setTimeout(() => body.classList.remove("returning"), 3500);
 }
+
+/* ================= "this is my part of the story": the round videos ================= */
+const circlesBox = document.getElementById("circles");
+const N_CIRCLES = 34;
+let circles = [];
+
+function buildCircles() {
+  // a loose jittered grid, so they fill the screen without piling up
+  const cols = 8, rows = Math.ceil(N_CIRCLES / cols);
+  const H = Math.max(innerHeight / innerWidth * 100, 40);   // visible height in vw
+  const cw = 100 / cols, ch = H / rows;
+  const order = [...Array(N_CIRCLES).keys()].sort(() => Math.random() - .5);
+  order.forEach((n, slot) => {
+    const c = slot % cols, r = Math.floor(slot / cols);
+    const d = Math.min(cw, ch) * (.85 + Math.random() * .35);
+    const x = c * cw + (cw - d) / 2 + (Math.random() - .5) * cw * .35;
+    const y = r * ch + (ch - d) / 2 + (Math.random() - .5) * ch * .35;
+    const v = document.createElement("video");
+    v.className = "circle";
+    v.src = `about_github/circle_${n + 1}.webm`;
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.style.cssText = `--d:${d.toFixed(2)}vw; left:${x.toFixed(2)}vw; top:${(scrollY / innerWidth * 100 + y).toFixed(2)}vw; --delay:${(slot * .06).toFixed(2)}s`;
+    // click a round video: hear it (only one at a time)
+    v.addEventListener("click", e => {
+      e.stopPropagation();
+      const on = v.muted;
+      circles.forEach(o => { o.muted = true; o.classList.remove("sound"); });
+      if (on) { v.muted = false; v.classList.add("sound"); v.play().catch(() => {}); }
+    });
+    circlesBox.appendChild(v);
+  });
+  circles = [...circlesBox.children];
+}
+
+function showCircles() {
+  if (!circles.length) buildCircles();
+  circles.forEach(v => v.play().catch(() => {}));
+  requestAnimationFrame(() => body.classList.add("circles"));
+}
+
+function hideCircles() {
+  body.classList.remove("circles");
+  setTimeout(() => { if (!body.classList.contains("circles")) circles.forEach(v => { v.pause(); v.muted = true; v.classList.remove("sound"); }); }, 1000);
+}
+
+document.getElementById("part").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); showCircles(); });
+// click anywhere between the round videos to go back
+circlesBox.addEventListener("click", hideCircles);
+addEventListener("keydown", e => { if (e.key === "Escape" && body.classList.contains("circles")) hideCircles(); });
 </script>
 </body>
 </html>
