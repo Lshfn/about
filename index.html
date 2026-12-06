@@ -32,30 +32,58 @@
 
   /* the caption under her: opens the round videos */
   #part {
-    left: 48.5vw; top: 34.6vw; transform: translateX(-50%); z-index: 5;
+    left: 48.5vw; top: 37.8vw; transform: translateX(-50%); z-index: 5;
     white-space: nowrap; cursor: pointer;
     font: 1.25vw/1.4 "Main", Georgia, serif; color: var(--purple);
     text-decoration: none;
   }
   #part:hover { text-decoration: underline; }
-  body.story #part { top: 37.8vw; }   /* under the wider utena video */
 
   /* everything on the page fades out when the round videos come in */
   .page-el { transition: opacity 1s ease; }
   body.circles .page-el { opacity: 0 !important; pointer-events: none !important; transition-delay: 0s; }
 
-  /* ---------- the round videos ---------- */
-  #circles { position: absolute; left: 0; top: 0; width: 100vw; height: 60vw; z-index: 10; pointer-events: none; }
-  body.circles #circles { pointer-events: auto; cursor: pointer; }
-  .circle {
-    position: absolute; width: var(--d); height: var(--d);
-    border-radius: 50%; overflow: hidden; display: block; object-fit: cover;
-    opacity: 0; transform: scale(.2);
-    transition: opacity .6s ease, transform .9s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s;
+  /* ---------- the round videos, orbiting her wedding look ---------- */
+  #orbits { position: absolute; left: 0; top: 0; z-index: 10; display: none; cursor: pointer; }
+  body.circles #orbits { display: block; }
+  body.circles { overflow: auto; }
+  .center {
+    position: absolute; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
+    opacity: 0; transition: opacity 1.2s ease .3s;
   }
-  body.circles .circle { opacity: 1; transform: scale(1); transition-delay: var(--delay); }
-  body.circles .circle:hover { transform: scale(1.08); transition-delay: 0s; }
-  .circle.sound { box-shadow: 0 0 0 .35vw #ff4fc0; }
+  body.orbits-in .center { opacity: 1; }
+  .center img { height: 26vw; width: auto; display: block; margin: 0 auto; }
+  .center p {
+    display: inline-block; margin: .8vw 0 0; padding: .3vw .9vw;
+    background: #ffb6dc; color: #000;
+    font: italic 1.5vw/1.2 "Accent", Georgia, serif;
+  }
+  .ring { position: absolute; width: 0; height: 0; animation: spin var(--t) linear infinite; animation-direction: var(--dir); will-change: transform; }
+  .orb { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); }
+  .orb-in { width: 100%; height: 100%; animation: spin var(--t) linear infinite; animation-direction: var(--undir); }
+  .ring:has(.orb:hover), .ring:has(.orb:hover) .orb-in { animation-play-state: paused; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ring, .orb-in { animation: none; } }
+  .orb video {
+    width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; background: #eee;
+    transform: scale(0); transition: transform .9s cubic-bezier(.3, 1.4, .5, 1), box-shadow .3s;
+    transition-delay: var(--delay);
+  }
+  body.orbits-in .orb video { transform: scale(1); }
+  body.orbits-in .orb:hover video { transform: scale(1.1); transition-delay: 0s; }
+  .orb.sound video { box-shadow: 0 0 0 .35vw #ff4fc0; }
+  .orb .comment {
+    position: absolute; left: 50%; top: 100%; transform: translate(-50%, .6vw); width: max-content; max-width: 16vw;
+    padding: .4vw .7vw; background: #ffb6dc; color: #000; font: italic 1.05vw/1.3 "Accent", Georgia, serif;
+    opacity: 0; pointer-events: none; transition: opacity .4s; z-index: 2;
+  }
+  .orb.sound .comment { opacity: 1; }
+  #orbits-back {
+    position: fixed; left: 2vw; top: 1.5vw; z-index: 11; display: none;
+    font: italic 1.5vw/1 "Accent", Georgia, serif; color: var(--purple); text-decoration: none;
+  }
+  body.circles #orbits-back { display: block; }
+  #orbits-back:hover { color: #ff4fc0; }
 
   /* ---------- the story (appears after clicking a label) ---------- */
   .story-el { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
@@ -63,7 +91,7 @@
 
 
   #story-text {
-    left: 5.9vw; top: 12.4vw; width: 22.5vw; z-index: 3;
+    left: 5.9vw; top: 14.4vw; width: 22.5vw; z-index: 3;
     font: 1.25vw/1.4 "Main", Georgia, serif;
     color: var(--purple);
     text-align: justify;
@@ -73,12 +101,12 @@
   .hl { font-family: "Accent", Georgia, serif; font-style: italic; font-size: 1em; line-height: inherit; }
   /* the accent words: on hover they turn pink and grow a little */
   .hl { transition: font-size .35s ease, color .35s ease; }
-  .hl:hover { color: #ff4fc0; font-size: 1.1em; }
+  .hl:hover, #links a.hl:hover { color: #ff4fc0; font-size: 1.1em; }
 
   #links {
     left: 70.5vw; top: 5.8vw; width: 28.5vw; height: 28.8vw; z-index: 3;
     box-sizing: border-box; padding: 1vw 1.4vw;
-    background: #000; color: var(--purple);
+    background: #000; color: var(--ink, var(--purple)); transition: color .8s ease;
     font: 1.2vw/1.35 "Main", Georgia, serif;
     user-select: text;
   }
@@ -127,15 +155,23 @@
     transition: opacity .5s ease .25s;
   }
   .ball.open .label { opacity: 1; pointer-events: auto; }
+  /* in the story the balls are buttons: purple goes back, the others colour the links box */
+  body.story .ball img { cursor: pointer; }
+  .ball .back {
+    position: absolute; left: 3vw; top: 50%; transform: translateY(-50%);
+    font: italic 1.25vw/1 "Accent", Georgia, serif; color: var(--purple);
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  body.story #s6:hover .back { opacity: 1; }
   .ball .label:hover { text-decoration: underline; }
 
   /*        diagonal                       column (3.6vw apart)         story (by the texts)          */
-  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 9vw;     --i: 0; } /* purple  */
-  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 67.9vw;  --y2: 5vw;      --i: 1; } /* blue    */
-  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 67.9vw;  --y2: 8.6vw;   --i: 2; } /* green   */
-  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 94vw;    --y2: 34.75vw; --i: 3; } /* magenta */
-  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 90.4vw;  --y2: 34.75vw; --i: 4; } /* teal    */
-  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 86.8vw;  --y2: 34.75vw; --i: 5; } /* yellow  */
+  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 6.4vw;   --i: 0; } /* purple  */
+  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 69.25vw; --y2: 4.55vw;    --i: 1; } /* blue    */
+  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 69.25vw; --y2: 8.3vw;    --i: 2; } /* green   */
+  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 94vw;    --y2: 33.35vw; --i: 3; } /* magenta */
+  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 90.4vw;  --y2: 33.35vw; --i: 4; } /* teal    */
+  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 86.8vw;  --y2: 33.35vw; --i: 5; } /* yellow  */
 </style>
 </head>
 <body>
@@ -150,13 +186,14 @@
   </video>
   <video id="story-video" src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
 </div>
-<a id="part" class="abs page-el" href="#">this is my part of the story</a>
+<a id="part" class="abs story-el page-el" href="#">this is my part of the story</a>
 
-<div id="circles" aria-label="round videos"></div>
+<div id="orbits" aria-label="round videos"></div>
+<a id="orbits-back" href="#">back</a>
 
 
 <div id="story-text" class="abs story-el page-el">
-  <p>Every day in Russia, people are put on trial for their opinions, most often for words they post online.</p>
+  <p>Every day in Russia, <span class="hl">people are put on trial for their opinions</span>, most often for words they post online.</p>
   <p>On 28 August 2025, <span class="hl">my partner was arrested for a poem</span> he had published online. He spent more than nine months in prison.</p>
   <p>I organised our prison wedding and became his lay defender. <span class="hl">I spent whole days at Kresty-2</span> (SIZO Kresty-2, a pre-trial detention centre). Whatever the weather, however ill I felt, I was on my way to the prison.</p>
 </div>
@@ -172,12 +209,12 @@
   </ul>
 </div>
 
-<div id="s1" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
-<div id="s2" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball"></div>
-<div id="s3" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
-<div id="s4" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
-<div id="s5" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
-<div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
+<div id="s1" class="abs ball page-el" data-ink="#7a87ff"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
+<div id="s2" class="abs ball page-el" data-ink="#a8d93c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball"></div>
+<div id="s3" class="abs ball page-el" data-ink="#e862da"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
+<div id="s4" class="abs ball page-el" data-ink="#3fd9cf"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
+<div id="s5" class="abs ball page-el" data-ink="#ecdf3c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
+<div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><span class="back">back</span><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
 /* ================= shared settings for the glossy liquid letters ================= */
@@ -329,7 +366,11 @@ balls.forEach(ball => {
   // click a ball: it rolls aside and shows its label
   img.addEventListener("click", e => {
     e.stopPropagation();
-    if (isStory()) return;
+    if (isStory()) {
+      if (ball.id === "s6") leaveStory();                                   // purple: back to the column
+      else document.getElementById("links").style.setProperty("--ink", ball.dataset.ink);
+      return;
+    }
     const d = label.offsetWidth + img.offsetWidth * .5;
     ball.style.setProperty("--roll", d + "px");
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
@@ -360,56 +401,88 @@ function leaveStory() {
   body.classList.add("returning");
   body.classList.remove("story");
   video.pause();
+  document.getElementById("links").style.removeProperty("--ink");
   setTimeout(() => body.classList.remove("returning"), 3500);
 }
 
-/* ================= "this is my part of the story": the round videos ================= */
-const circlesBox = document.getElementById("circles");
+/* ================= "this is my part of the story": round videos orbiting the wedding look ================= */
+const orbits = document.getElementById("orbits");
 const N_CIRCLES = 34;
-let circles = [];
+// what each round video says when clicked (fill in: number of the video -> text)
+const COMMENTS = {};
+// rings, inside out: how many videos, radius and size in vw, seconds per turn
+const RINGS = [
+  { n: 6,  r: 21, d: 7,   t: 140 },
+  { n: 8,  r: 31, d: 7.5, t: 190 },
+  { n: 9,  r: 41, d: 8,   t: 240 },
+  { n: 11, r: 52, d: 8.5, t: 300 },
+];
+let orbVideos = [], built = false;
+const watcher = "IntersectionObserver" in window ? new IntersectionObserver(entries => entries.forEach(en => {
+  // only the videos on screen play, so the rest don't slow the page down
+  if (en.isIntersecting && body.classList.contains("circles")) en.target.play().catch(() => {});
+  else en.target.pause();
+}), { rootMargin: "10%" }) : null;
 
-function buildCircles() {
-  // a loose jittered grid, so they fill the screen without piling up
-  const cols = 8, rows = Math.ceil(N_CIRCLES / cols);
-  const H = Math.max(innerHeight / innerWidth * 100, 40);   // visible height in vw
-  const cw = 100 / cols, ch = H / rows;
+function buildOrbits() {
+  const R = RINGS[RINGS.length - 1].r + RINGS[RINGS.length - 1].d;   // outer edge
+  const size = Math.max(2 * R + 4, 100);
+  const cx = size / 2, cy = 2 * R / 2 + 4;
+  orbits.style.width = size + "vw"; orbits.style.height = (2 * R + 8) + "vw";
+  orbits.innerHTML = `<div class="center" style="left:${cx}vw;top:${cy}vw">
+      <img src="about_github/wedding.png" alt="me in my wedding dress"><p>my wedding look for the prison wedding</p></div>`;
   const order = [...Array(N_CIRCLES).keys()].sort(() => Math.random() - .5);
-  order.forEach((n, slot) => {
-    const c = slot % cols, r = Math.floor(slot / cols);
-    const d = Math.min(cw, ch) * (.85 + Math.random() * .35);
-    const x = c * cw + (cw - d) / 2 + (Math.random() - .5) * cw * .35;
-    const y = r * ch + (ch - d) / 2 + (Math.random() - .5) * ch * .35;
-    const v = document.createElement("video");
-    v.className = "circle";
-    v.src = `about_github/circle_${n + 1}.webm`;
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
-    v.style.cssText = `--d:${d.toFixed(2)}vw; left:${x.toFixed(2)}vw; top:${(scrollY / innerWidth * 100 + y).toFixed(2)}vw; --delay:${(slot * .06).toFixed(2)}s`;
-    // click a round video: hear it (only one at a time)
-    v.addEventListener("click", e => {
-      e.stopPropagation();
-      const on = v.muted;
-      circles.forEach(o => { o.muted = true; o.classList.remove("sound"); });
-      if (on) { v.muted = false; v.classList.add("sound"); v.play().catch(() => {}); }
-    });
-    circlesBox.appendChild(v);
+  let k = 0;
+  RINGS.forEach((ring, ri) => {
+    const el = document.createElement("div");
+    el.className = "ring";
+    const ccw = ri % 2 === 1;
+    el.style.cssText = `left:${cx}vw; top:${cy}vw; --t:${ring.t}s; --dir:${ccw ? "reverse" : "normal"}; --undir:${ccw ? "normal" : "reverse"}; --d:${ring.d}vw`;
+    const off = Math.random() * Math.PI * 2;
+    for (let i = 0; i < ring.n; i++, k++) {
+      const n = order[k] + 1, a = off + i / ring.n * Math.PI * 2;
+      const orb = document.createElement("div");
+      orb.className = "orb";
+      orb.style.cssText = `left:${(Math.cos(a) * ring.r).toFixed(2)}vw; top:${(Math.sin(a) * ring.r).toFixed(2)}vw; --delay:${(k * .05).toFixed(2)}s`;
+      orb.innerHTML = `<div class="orb-in"><video src="about_github/orb/c${n}.mp4" muted loop playsinline preload="metadata"></video>` +
+        (COMMENTS[n] ? `<div class="comment">${COMMENTS[n]}</div>` : "") + `</div>`;
+      const v = orb.querySelector("video");
+      // click a round video: hear it and read its comment (one at a time)
+      orb.addEventListener("click", e => {
+        e.stopPropagation();
+        const on = !orb.classList.contains("sound");
+        orbits.querySelectorAll(".orb").forEach(o => { o.classList.remove("sound"); o.querySelector("video").muted = true; });
+        if (on) { orb.classList.add("sound"); v.muted = false; v.play().catch(() => {}); }
+      });
+      el.appendChild(orb);
+      orbVideos.push(v);
+    }
+    orbits.appendChild(el);
   });
-  circles = [...circlesBox.children];
+  built = true;
 }
 
 function showCircles() {
-  if (!circles.length) buildCircles();
-  circles.forEach(v => v.play().catch(() => {}));
-  requestAnimationFrame(() => body.classList.add("circles"));
+  if (!built) buildOrbits();
+  body.classList.add("circles");
+  // centre the view on her
+  const c = orbits.querySelector(".center").getBoundingClientRect();
+  scrollTo({ left: c.left + scrollX + c.width / 2 - innerWidth / 2, top: c.top + scrollY + c.height / 2 - innerHeight / 2 });
+  orbVideos.forEach(v => watcher ? watcher.observe(v) : v.play().catch(() => {}));
+  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add("orbits-in")));
 }
 
 function hideCircles() {
-  body.classList.remove("circles");
-  setTimeout(() => { if (!body.classList.contains("circles")) circles.forEach(v => { v.pause(); v.muted = true; v.classList.remove("sound"); }); }, 1000);
+  body.classList.remove("orbits-in", "circles");
+  orbVideos.forEach(v => { watcher && watcher.unobserve(v); v.pause(); v.muted = true; });
+  orbits.querySelectorAll(".orb").forEach(o => o.classList.remove("sound"));
+  scrollTo(0, 0);
 }
 
 document.getElementById("part").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); showCircles(); });
-// click anywhere between the round videos to go back
-circlesBox.addEventListener("click", hideCircles);
+// click anywhere between the round videos, the back word or Esc to go back
+orbits.addEventListener("click", hideCircles);
+document.getElementById("orbits-back").addEventListener("click", e => { e.preventDefault(); hideCircles(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && body.classList.contains("circles")) hideCircles(); });
 </script>
 </body>
