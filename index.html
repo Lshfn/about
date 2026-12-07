@@ -113,6 +113,16 @@
     user-select: text;
   }
   #story-text p { margin: 0 0 1.5vw; }
+  #story-text h3 { margin: 2.2vw 0 .6vw; font: italic 1.6vw/1 "Accent", Georgia, serif; }
+  #story-text ul { list-style: none; margin: 0; padding: 0; text-align: left; }
+  #story-text li { margin: 0 0 .7vw; }
+  #story-text li::before { content: "• "; }
+  #story-text a { color: inherit; text-decoration: none; }
+
+  /* the purple ball in the story: the page turns purple and the purple text turns black */
+  html, body { transition: background-color .8s ease; }
+  html.purple, html.purple body { background: var(--purple); }
+  html.purple #story-text, html.purple #part, html.purple #back { color: #000; transition: color .8s ease; }
   .hl { font-family: "Accent", Georgia, serif; font-style: italic; font-size: 1em; line-height: inherit; }
   /* the accent words: on hover they turn pink and grow a little */
   .hl { transition: font-size .35s ease, color .35s ease; }
@@ -170,14 +180,8 @@
     transition: opacity .5s ease .25s;
   }
   .ball.open .label { opacity: 1; pointer-events: auto; }
-  /* in the story the balls are buttons: purple goes back, the others colour the links box */
+  /* in the story the balls are buttons: purple turns the page purple, the others colour the links box */
   body.story .ball img { cursor: pointer; }
-  .ball .back {
-    position: absolute; left: 3vw; top: 50%; transform: translateY(-50%);
-    font: italic 1.25vw/1 "Accent", Georgia, serif; color: var(--purple);
-    opacity: 0; pointer-events: none; transition: opacity .3s;
-  }
-  body.story #s6:hover .back { opacity: 1; }
   .ball .label:hover { text-decoration: underline; }
 
   /*        diagonal                       column (3.6vw apart)         story (by the texts)          */
@@ -211,6 +215,11 @@
   <p>Every day in Russia, <span class="hl">people are put on trial for their opinions</span>, most often for words they post online.</p>
   <p>On 28 August 2025, <span class="hl">my partner was arrested for a poem</span> he had published online. He spent more than nine months in prison.</p>
   <p>I organised our prison wedding and became his lay defender. <span class="hl">I spent whole days at Kresty-2</span> (SIZO Kresty-2, a pre-trial detention centre). Whatever the weather, however ill I felt, I was on my way to the prison.</p>
+  <h3>joint interviews</h3>
+  <ul>
+    <li><a class="hl" href="https://republicmag.io/posts/117760" target="_blank" rel="noopener">Republic</a> (RU). “The FSB can’t read poems”: our first interview after his release.</li>
+    <li><a class="hl" href="https://paperpaper.io/prishli-za-poetami-kak-glikeriya-ulunov/" target="_blank" rel="noopener">Bumaga</a> (RU). “They came for the poets”: how he was tried for a joke poem.</li>
+  </ul>
 </div>
 
 <div id="links" class="abs story-el page-el">
@@ -229,7 +238,7 @@
 <div id="s3" class="abs ball page-el" data-ink="#e862da"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
 <div id="s4" class="abs ball page-el" data-ink="#3fd9cf"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
 <div id="s5" class="abs ball page-el" data-ink="#ecdf3c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
-<div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><span class="back">back</span><img src="about_github/sphere_purple.png" alt="purple ball"></div>
+<div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
 /* ================= shared settings for the glossy liquid letters ================= */
@@ -367,9 +376,15 @@ document.fonts.load(`40px ${FONT}`).then(() => {
 });
 
 const figure = document.getElementById("figure");
+// her video: Safari needs the HEVC copy for transparency; every other browser plays the WebM
+(() => {
+  const v = document.getElementById("main-video");
+  const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  if (!safari) { v.querySelector('source[type*="hvc1"]').remove(); v.load(); v.play().catch(() => {}); }
+})();
 const balls = [...document.querySelectorAll(".ball")];
 
-// every click only goes forward; going back is only the "back" word (or the purple ball in the story, or Esc)
+// every click only goes forward; going back is only the "back" word (or Esc)
 // clicking the figure: diagonal -> column. After that she does nothing.
 figure.addEventListener("click", () => {
   if (isGathered() || isStory()) return;
@@ -382,7 +397,7 @@ balls.forEach(ball => {
   img.addEventListener("click", e => {
     e.stopPropagation();
     if (isStory()) {
-      if (ball.id === "s6") goBack();                                       // purple: the same as "back"
+      if (ball.id === "s6") document.documentElement.classList.add("purple");   // purple: purple page, black text
       else document.getElementById("links").style.setProperty("--ink", ball.dataset.ink);
       return;
     }
@@ -416,6 +431,7 @@ function leaveStory() {
   body.classList.add("returning");
   body.classList.remove("story");
   document.getElementById("links").style.removeProperty("--ink");
+  document.documentElement.classList.remove("purple");
   setTimeout(() => body.classList.remove("returning"), 3500);
 }
 
