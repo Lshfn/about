@@ -108,6 +108,26 @@
   body.gathered #back, body.circles #back { display: block; }
   #back:hover { color: #ff4fc0; }
 
+
+  /* ---------- the music (blue ball -> "things I listen to ..."): playlist top left, comments on the right ---------- */
+  .music-el { opacity: 0; pointer-events: none; transition: opacity 1s ease; }
+  body.music .music-el { opacity: 1; pointer-events: auto; transition-delay: .3s; }
+  /* the tiger collage behind her, a little to the right, as in the screenshot */
+  #tiger { left: 38.9vw; top: 15.5vw; width: 27.8vw; height: auto; z-index: 1; pointer-events: none; }
+  #playlist { left: 5.3vw; top: 5.9vw; width: 31.4vw; height: 17.7vw; z-index: 3; background: #000; }
+  #playlist iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #tracks {
+    left: 70.6vw; top: 10vw; width: 18.5vw; height: 36.6vw; z-index: 3; overflow-y: auto;
+    font: .95vw/1.35 "Main", Georgia, serif; color: var(--purple); user-select: text;
+  }
+  #tracks ol { list-style: none; margin: 0; padding: 0; }
+  #tracks li { margin: 0 0 1.1vw; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  #tracks .track { text-align: left; }
+  #tracks .track { display: block; margin: 0 0 .25vw; color: inherit; text-decoration: none; cursor: pointer; }
+  #tracks .track.playing { color: #ff1ad9; }
+  /* song names: pink and a little bigger on hover, like the other accent words */
+  #tracks a.track:hover, #tracks a.track.playing:hover { color: #ff4fc0; font-size: 1.1em; }
+
   /* ---------- the story (appears after clicking a label) ---------- */
   .story-el { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   body.story .story-el { opacity: 1; pointer-events: auto; transition-delay: .6s; }
@@ -231,6 +251,10 @@
   </ul>
 </div>
 
+<img id="tiger" class="abs music-el page-el" src="about_github/tiger.jpg" alt="a tiger lying down, pink pegasi and the words reports sounding News">
+<div id="playlist" class="abs music-el page-el"></div>
+<div id="tracks" class="abs music-el page-el"><ol></ol></div>
+
 <div id="links" class="abs story-el page-el">
   <h2>LINKS</h2>
   <ul>
@@ -242,7 +266,7 @@
   </ul>
 </div>
 
-<div id="s1" class="abs ball page-el" data-ink="#7a87ff"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
+<div id="s1" class="abs ball page-el" data-ink="#7a87ff"><a class="label" href="#" data-opens="music">things I listen to whenever I feel like listening to</a><img src="about_github/sphere_blue.png" alt="blue ball"></div>
 <div id="s2" class="abs ball page-el" data-ink="#a8d93c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball"></div>
 <div id="s3" class="abs ball page-el" data-ink="#e862da"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball"></div>
 <div id="s4" class="abs ball page-el" data-ink="#3fd9cf"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball"></div>
@@ -417,12 +441,13 @@ balls.forEach(ball => {
     ball.classList.add("open");
   });
   // click a label: the photo and the texts come in, the balls roll over to the texts
-  label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); enterStory(); });
+  label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); label.dataset.opens === "music" ? enterMusic() : enterStory(); });
 });
 
 const vwToPx = v => parseFloat(v) * innerWidth / 100;
 
 function enterStory() {
+  if (body.classList.contains("music")) leaveMusic();
   balls.forEach(b => {
     // turn each ball by as much as it will roll, so it looks like it rolls there
     const r = b.getBoundingClientRect(), d = r.width;
@@ -442,6 +467,51 @@ function leaveStory() {
   document.getElementById("links").style.removeProperty("--ink");
   document.documentElement.classList.remove("purple");
   setTimeout(() => body.classList.remove("returning"), 3500);
+}
+
+
+/* ================= music: the playlist and what each track means to me ================= */
+const PLAYLIST = "PLIDUl1zJwcLk";
+// [youtube id, artist, title, my comment] in playlist order
+const TRACKS = [
+  ["ZuYLQuA9W8g", "Linda Perhacs", "Chimacum Rain", "долгое время ничего не знала об альбоме и о линде перхакс и пела эту песню неправильно (химикал рэйн) а потом узнала и влюбилась в эту удивительную историю одного альбома, so 70s"],
+  ["L5sFBhokrIU", "Tokyo Ghetto Pussy", "I Kiss Your Lips", "люблю этот клип этот вижуалс и трек как бы заодно"],
+  ["UbRHdDuk8sU", "Martha and the Muffins", "Boy Without Filters", "забытая и никому давно не интересная группа из 80х и несколько треков из этого альбома приводят меня в мурашки"],
+  ["EN9auBn6Jys", "Cibo Matto", "Sugar Water", "трек просто влился в меня из Баффи истребительницы вампиров и осталось такое Чувство"],
+  ["SDTSUwIZdMk", "Sonic Youth", "Kool Thing", "тоже люблю его из-за кино, вернее, из-за танца Элины Ловенсон в simple men"],
+  ["TlFEg3JmuU0", "Pink Industry", "What I Wouldn't Give", "тоже малоизвестная группа 80х, в этой песне примечательно выбрасывание Морисси в мусорку во имя любви"],
+  ["mHYboenhy34", "Ігор Цимбровський", "Ти приснилась мені сьогодні", "Игорь цимбровський гений"],
+  ["Fn6PzFPgDVs", "Gary Wilson", "6.4 = Make Out", "чел загадка, создал квир жемчужинку и исчез А потом возник"],
+  ["anfao_kMVGs", "Portishead", "Machine Gun", "люблю этот трек и просто Portishead, они у меня ассоциируются с перепиской кэти акер и маккензи уорка"],
+  ["C0ah9_oqsAg", "Ströer Bros. & Howard Fine", "When You Stopped Sleeping", "текст! этот трек я слушала когда расставалась с влюбленностями"],
+  ["353gznOUZ6o", "Arthur Russell", "Being It", "Артур рассел моё сердечко, люблю все его ипостаси"],
+  ["WSUI5sFaHFc", "Meredith Monk", "Change", "мередит монк повлияла на моё становление ещё в школьные годы"],
+  ["xysE6W_smf8", "Dead Can Dance", "In Power We Entrust the Love Advocated", "любимый трек Гликерия, ездила с ним в сизо и на суды все 9 месяцев"],
+];
+const playlistBox = document.getElementById("playlist"), trackList = document.querySelector("#tracks ol");
+trackList.innerHTML = TRACKS.map(([id, who, what, note], i) =>
+  `<li><a class="track hl" href="#" data-i="${i}">${i + 1}. ${who} — ${what}</a><span lang="ru">${note}</span></li>`).join("");
+function playTrack(i) {
+  // the player is made only when the music is open, so nothing loads or plays before that
+  const src = i === undefined
+    ? `https://www.youtube-nocookie.com/embed/videoseries?list=${PLAYLIST}`
+    : `https://www.youtube-nocookie.com/embed/${TRACKS[i][0]}?list=${PLAYLIST}&autoplay=1`;
+  playlistBox.innerHTML = `<iframe src="${src}" title="things I listen to" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  trackList.querySelectorAll(".track").forEach(t => t.classList.toggle("playing", +t.dataset.i === i));
+}
+// click a track in the comments: it plays in the box
+trackList.addEventListener("click", e => {
+  const t = e.target.closest(".track"); if (!t) return;
+  e.preventDefault(); playTrack(+t.dataset.i);
+});
+function enterMusic() {
+  balls.forEach(b => b.classList.remove("open"));
+  body.classList.add("music");
+  playTrack();
+}
+function leaveMusic() {
+  body.classList.remove("music");
+  playlistBox.innerHTML = "";   // stops the sound
 }
 
 /* ================= "this is my part of the story": round videos orbiting the wedding look ================= */
@@ -537,10 +607,11 @@ function hideCircles() {
 function openWedding() {}
 
 /* ================= back: one step back from wherever you are =================
-   round videos -> story -> column (labels open) -> column -> diagonal */
+   round videos -> story -> column (labels open) -> column -> diagonal; music -> column */
 function goBack() {
   if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
+  else if (body.classList.contains("music")) leaveMusic();
   else if (balls.some(b => b.classList.contains("open"))) balls.forEach(b => b.classList.remove("open"));
   else body.classList.remove("gathered");
 }
