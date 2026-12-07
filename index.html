@@ -115,7 +115,7 @@
   /* the tiger collage behind her, a little to the right, as in the screenshot */
   #tiger { left: 38.9vw; top: 15.5vw; width: 27.8vw; height: auto; z-index: 1; pointer-events: none; }
   /* gems that fly around the window while the music is open; they never catch clicks */
-  .flyer { position: fixed; left: 0; top: 0; width: 24px; height: 24px; object-fit: contain; z-index: 6; pointer-events: none;
+  .flyer { position: fixed; left: 0; top: 0; width: 40px; height: 40px; object-fit: contain; z-index: 6; pointer-events: none;
            opacity: 0; transition: opacity 1s ease; will-change: transform; }
   body.music .flyer { opacity: 1; }
   #playlist { left: 5.3vw; top: 5.9vw; width: 31.4vw; height: 17.7vw; z-index: 3; background: #000; }
@@ -479,7 +479,7 @@ const PLAYLIST = "PLIDUl1zJwcLk";
 // [youtube id, artist, title, my comment] in playlist order
 const TRACKS = [
   ["ZuYLQuA9W8g", "Linda Perhacs", "Chimacum Rain", "долгое время ничего не знала об альбоме и о линде перхакс и пела эту песню неправильно (химикал рэйн) а потом узнала и влюбилась в эту удивительную историю одного альбома, so 70s"],
-  ["K1j-LxsNcYY", "Tokyo Ghetto Pussy", "To Another Galaxy", "классика хэппи хардкора"],
+  ["L5sFBhokrIU", "Tokyo Ghetto Pussy", "I Kiss Your Lips", "люблю этот клип этот вижуалс и трек как бы заодно"],
   ["UbRHdDuk8sU", "Martha and the Muffins", "Boy Without Filters", "забытая и никому давно не интересная группа из 80х и несколько треков из этого альбома приводят меня в мурашки"],
   ["EN9auBn6Jys", "Cibo Matto", "Sugar Water", "трек просто влился в меня из Баффи истребительницы вампиров и осталось такое Чувство"],
   ["SDTSUwIZdMk", "Sonic Youth", "Kool Thing", "тоже люблю его из-за кино, вернее, из-за танца Элины Ловенсон в simple men"],
@@ -510,17 +510,18 @@ trackList.addEventListener("click", e => {
 });
 
 // the gems: each one wanders on its own smooth random path, only while the music is open
+// each gem gets its own random speed on every page load, from a slow drift to a quick dart (pixels per second)
 const FLYERS = ["iconani.gif", "merkaba.gif", "kazoola.gif", "jewel.gif", "picmix.com_2511854.gif"].map(f => {
   const img = document.createElement("img");
   img.src = "about_github/" + f; img.className = "flyer"; img.alt = ""; img.setAttribute("aria-hidden", "true");
   document.body.appendChild(img);
-  return { img, x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: Math.random() * 6.28, sp: 70 + Math.random() * 60 };
+  return { img, x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: Math.random() * 6.28, sp: 25 + Math.random() * 235 };
 });
 let flyLast = null, flying = false;   // flying: one animation loop at a time
 function fly(now) {
   if (!body.classList.contains("music")) { flyLast = null; flying = false; return; }
   const dt = flyLast === null ? 0 : Math.min(.05, (now - flyLast) / 1000); flyLast = now;
-  const W = innerWidth - 24, H = innerHeight - 24;
+  const W = innerWidth - 40, H = innerHeight - 40;
   FLYERS.forEach(f => {
     f.a += (Math.random() - .5) * 3 * dt;                    // drift the heading a little each frame
     f.x += Math.cos(f.a) * f.sp * dt; f.y += Math.sin(f.a) * f.sp * dt;
