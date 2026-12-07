@@ -23,13 +23,13 @@
   /* the opening phrase, drawn as glossy liquid letters, behind the figure */
   #words { left: 4vw; top: 1vw; width: 90vw; height: 30vw; z-index: 1; pointer-events: none; }
 
-  /* the figure: her video on repeat, or the utena video in the story */
+  /* the figure: her video on repeat, or the photo by the court in the story */
   #figure { left: 48.5vw; top: 15.25vw; height: 22vw; transform: translateX(-50%); z-index: 2; cursor: pointer; }
   body.gathered #figure { cursor: default; }   /* only the first click on her does something */
-  #figure video { height: 100%; width: auto; display: block; }
-  #figure #story-video { display: none; }
+  #figure video, #figure img { height: 100%; width: auto; display: block; }
+  #figure #story-img { display: none; }
   body.story #figure #main-video { display: none; }
-  body.story #figure #story-video { display: block; }
+  body.story #figure #story-img { display: block; }
 
   /* the caption under her: opens the round videos */
   #part {
@@ -199,7 +199,7 @@
     <source src="about_github/main_hevc.mov" type='video/mp4; codecs="hvc1"'>
     <source src="about_github/main.webm" type="video/webm">
   </video>
-  <video id="story-video" src="about_github/glitched_me_to_utena.mp4" muted loop playsinline preload="metadata"></video>
+  <img id="story-img" src="about_github/court_kiss.jpg" alt="he carries me and we kiss by the door of the Kuibyshevsky District Court, St Petersburg">
 </div>
 <a id="part" class="abs story-el page-el" href="#">this is my part of the story</a>
 
@@ -366,7 +366,7 @@ document.fonts.load(`40px ${FONT}`).then(() => {
   });
 });
 
-const figure = document.getElementById("figure"), video = document.getElementById("story-video");
+const figure = document.getElementById("figure");
 const balls = [...document.querySelectorAll(".ball")];
 
 // every click only goes forward; going back is only the "back" word (or the purple ball in the story, or Esc)
@@ -392,7 +392,7 @@ balls.forEach(ball => {
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
     ball.classList.add("open");
   });
-  // click a label: the video and the texts come in, the balls roll over to the texts
+  // click a label: the photo and the texts come in, the balls roll over to the texts
   label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); enterStory(); });
 });
 
@@ -410,13 +410,11 @@ function enterStory() {
     b.classList.remove("open");
   });
   body.classList.add("story", "gathered");
-  video.currentTime = 0; video.play().catch(() => {});   // the browser may refuse while the tab is hidden
 }
 
 function leaveStory() {
   body.classList.add("returning");
   body.classList.remove("story");
-  video.pause();
   document.getElementById("links").style.removeProperty("--ink");
   setTimeout(() => body.classList.remove("returning"), 3500);
 }
@@ -454,7 +452,7 @@ function buildOrbits() {
   const cx = size / 2, cy = 2 * R / 2 + 4;
   orbits.style.width = size + "vw"; orbits.style.height = (2 * R + 8) + "vw";
   orbits.innerHTML = `<div class="center" style="left:${cx}vw;top:${cy}vw">
-      <img src="about_github/wedding.png" alt="me in my wedding dress"><br><a id="wedding" href="#">my look at my prison wedding</a></div>`;
+      <img src="about_github/wedding.png" alt="me in my wedding dress"><br><a id="wedding" href="#">my outfit at my prison wedding</a></div>`;
   document.getElementById("wedding").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openWedding(); });
   // each video appears exactly once, always in the same place: c1..c6 inner ring, c7..c14 next, and so on
   let k = 0;
@@ -510,7 +508,7 @@ function hideCircles() {
   scrollTo(0, 0);
 }
 
-// "my look at my prison wedding": clickable, what it opens comes later
+// "my outfit at my prison wedding": clickable, what it opens comes later
 function openWedding() {}
 
 /* ================= back: one step back from wherever you are =================
