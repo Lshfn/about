@@ -32,7 +32,7 @@
   body.story #figure #story-img { display: block; }
   /* hovering the photo in the story shows the release date */
   #release {
-    position: absolute; left: 50%; bottom: 1vw; transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: calc(100% + .4vw); transform: translateX(-50%);   /* just above the photo */
     width: max-content; max-width: 15.5vw; text-align: center;
     color: #ff1ad9; font: italic .8vw/1.25 "Accent", Georgia, serif;
     opacity: 0; pointer-events: none; transition: opacity .4s;
