@@ -115,7 +115,7 @@
   /* the tiger collage behind her, a little to the right, as in the screenshot */
   #tiger { left: 38.9vw; top: 15.5vw; width: 27.8vw; height: auto; z-index: 1; pointer-events: none; }
   /* gems that fly around the window while the music is open; they never catch clicks */
-  .flyer { position: fixed; left: 0; top: 0; width: 128px; height: 128px; object-fit: contain; z-index: 6; pointer-events: none;
+  .flyer { position: fixed; left: 0; top: 0; width: 24px; height: 24px; object-fit: contain; z-index: 6; pointer-events: none;
            opacity: 0; transition: opacity 1s ease; will-change: transform; }
   body.music .flyer { opacity: 1; }
   #playlist { left: 5.3vw; top: 5.9vw; width: 31.4vw; height: 17.7vw; z-index: 3; background: #000; }
@@ -520,7 +520,7 @@ let flyLast = null, flying = false;   // flying: one animation loop at a time
 function fly(now) {
   if (!body.classList.contains("music")) { flyLast = null; flying = false; return; }
   const dt = flyLast === null ? 0 : Math.min(.05, (now - flyLast) / 1000); flyLast = now;
-  const W = innerWidth - 128, H = innerHeight - 128;
+  const W = innerWidth - 24, H = innerHeight - 24;
   FLYERS.forEach(f => {
     f.a += (Math.random() - .5) * 3 * dt;                    // drift the heading a little each frame
     f.x += Math.cos(f.a) * f.sp * dt; f.y += Math.sin(f.a) * f.sp * dt;
