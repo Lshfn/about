@@ -119,14 +119,14 @@
   #story-text li::before { content: "• "; }
   #story-text a { color: inherit; text-decoration: none; }
 
-  /* the purple ball in the story: the page turns purple and the purple text turns black */
+  /* the purple ball in the story: the page turns purple and the purple text turns black; a second click turns it white again */
   html, body { transition: background-color .8s ease; }
   html.purple, html.purple body { background: var(--purple); }
   html.purple #story-text, html.purple #part, html.purple #back { color: #000; transition: color .8s ease; }
   .hl { font-family: "Accent", Georgia, serif; font-style: italic; font-size: 1em; line-height: inherit; }
   /* the accent words: on hover they turn pink and grow a little */
   .hl { transition: font-size .35s ease, color .35s ease; }
-  .hl:hover, #links a.hl:hover { color: #ff4fc0; font-size: 1.1em; }
+  .hl:hover, #links a.hl:hover, #story-text a.hl:hover { color: #ff4fc0; font-size: 1.1em; }
 
   #links {
     left: 70.5vw; top: 5.8vw; width: 28.5vw; height: 28.8vw; z-index: 3;
@@ -397,7 +397,7 @@ balls.forEach(ball => {
   img.addEventListener("click", e => {
     e.stopPropagation();
     if (isStory()) {
-      if (ball.id === "s6") document.documentElement.classList.add("purple");   // purple: purple page, black text
+      if (ball.id === "s6") document.documentElement.classList.toggle("purple");   // purple: purple page + black text, click again for white
       else document.getElementById("links").style.setProperty("--ink", ball.dataset.ink);
       return;
     }
