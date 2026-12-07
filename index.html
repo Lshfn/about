@@ -114,6 +114,10 @@
   body.music .music-el { opacity: 1; pointer-events: auto; transition-delay: .3s; }
   /* the tiger collage behind her, a little to the right, as in the screenshot */
   #tiger { left: 38.9vw; top: 15.5vw; width: 27.8vw; height: auto; z-index: 1; pointer-events: none; }
+  /* gems that fly around the window while the music is open; they never catch clicks */
+  .flyer { position: fixed; left: 0; top: 0; width: 128px; height: 128px; object-fit: contain; z-index: 6; pointer-events: none;
+           opacity: 0; transition: opacity 1s ease; will-change: transform; }
+  body.music .flyer { opacity: 1; }
   #playlist { left: 5.3vw; top: 5.9vw; width: 31.4vw; height: 17.7vw; z-index: 3; background: #000; }
   #playlist iframe { width: 100%; height: 100%; border: 0; display: block; }
   #tracks {
@@ -504,10 +508,33 @@ trackList.addEventListener("click", e => {
   const t = e.target.closest(".track"); if (!t) return;
   e.preventDefault(); playTrack(+t.dataset.i);
 });
+
+// the gems: each one wanders on its own smooth random path, only while the music is open
+const FLYERS = ["iconani.gif", "merkaba.gif", "kazoola.gif", "jewel.gif", "picmix.com_2511854.gif"].map(f => {
+  const img = document.createElement("img");
+  img.src = "about_github/" + f; img.className = "flyer"; img.alt = ""; img.setAttribute("aria-hidden", "true");
+  document.body.appendChild(img);
+  return { img, x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: Math.random() * 6.28, sp: 70 + Math.random() * 60 };
+});
+let flyLast = null, flying = false;   // flying: one animation loop at a time
+function fly(now) {
+  if (!body.classList.contains("music")) { flyLast = null; flying = false; return; }
+  const dt = flyLast === null ? 0 : Math.min(.05, (now - flyLast) / 1000); flyLast = now;
+  const W = innerWidth - 128, H = innerHeight - 128;
+  FLYERS.forEach(f => {
+    f.a += (Math.random() - .5) * 3 * dt;                    // drift the heading a little each frame
+    f.x += Math.cos(f.a) * f.sp * dt; f.y += Math.sin(f.a) * f.sp * dt;
+    if (f.x < 0 || f.x > W) { f.a = Math.PI - f.a; f.x = Math.max(0, Math.min(W, f.x)); }   // bounce off the edges
+    if (f.y < 0 || f.y > H) { f.a = -f.a; f.y = Math.max(0, Math.min(H, f.y)); }
+    f.img.style.transform = `translate(${f.x.toFixed(1)}px, ${f.y.toFixed(1)}px)`;
+  });
+  if (!reduce) requestAnimationFrame(fly); else flying = false;
+}
 function enterMusic() {
   balls.forEach(b => b.classList.remove("open"));
   body.classList.add("music");
   playTrack();
+  if (!flying) { flying = true; requestAnimationFrame(fly); }
 }
 function leaveMusic() {
   body.classList.remove("music");
