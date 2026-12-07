@@ -30,6 +30,14 @@
   #figure #story-img { display: none; }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
+  /* hovering the photo in the story shows the release date */
+  #release {
+    position: absolute; left: 50%; bottom: 1vw; transform: translateX(-50%);
+    width: max-content; max-width: 15.5vw; text-align: center;
+    color: #ff1ad9; font: italic .8vw/1.25 "Accent", Georgia, serif;
+    opacity: 0; pointer-events: none; transition: opacity .4s;
+  }
+  body.story #figure:hover #release { opacity: 1; }
 
   /* the caption under her: opens the round videos */
   #part {
@@ -106,7 +114,7 @@
 
 
   #story-text {
-    left: 5.9vw; top: 14.4vw; width: 22.5vw; z-index: 3;
+    left: 5.9vw; top: 14.4vw; width: 26.5vw; z-index: 3;
     font: 1.25vw/1.4 "Main", Georgia, serif;
     color: var(--purple);
     text-align: justify;
@@ -204,6 +212,7 @@
     <source src="about_github/main.webm" type="video/webm">
   </video>
   <img id="story-img" src="about_github/court_kiss.jpg" alt="he carries me and we kiss by the door of the Kuibyshevsky District Court, St Petersburg">
+  <span id="release">5th June 2026 Glikery was released</span>
 </div>
 <a id="part" class="abs story-el page-el" href="#">this is my part of the story</a>
 
