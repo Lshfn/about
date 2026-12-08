@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>new</title>
+<title>about page</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@1&display=swap" rel="stylesheet">
@@ -16,21 +16,18 @@
   html, body { margin: 0; background: #fff; }
   body { position: relative; min-height: 60vw; overflow-x: hidden; }
 
-  /* everything is placed in vw, like a hotglue canvas that scales with the window */
   .abs { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 
-  /* the opening phrase, drawn as glossy liquid letters, behind the figure */
   #words { left: 4vw; top: 1vw; width: 90vw; height: 30vw; z-index: 1; pointer-events: none; }
 
-  /* the figure: her video on repeat, or the photo by the court in the story */
   #figure { left: 48.5vw; top: 15.25vw; height: 22vw; transform: translateX(-50%); z-index: 2; cursor: pointer; }
   body.gathered #figure { cursor: default; }   /* only the first click on her does something */
   #figure video, #figure img { height: 100%; width: auto; display: block; }
   #figure #story-img { display: none; }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
-  /* hovering the photo in the story shows the release date */
+
   #release {
     position: absolute; left: 50%; bottom: calc(100% + .4vw); transform: translateX(-50%);   /* just above the photo */
     width: max-content; max-width: 15.5vw; text-align: center;
@@ -39,7 +36,7 @@
   }
   body.story #figure:hover #release { opacity: 1; }
 
-  /* the caption under her: opens the round videos */
+
   #part {
     left: 48.5vw; top: 37.8vw; transform: translateX(-50%); z-index: 5;
     white-space: nowrap; cursor: pointer;
@@ -48,11 +45,11 @@
   }
   #part:hover { text-decoration: underline; }
 
-  /* everything on the page fades out when the round videos come in */
+
   .page-el { transition: opacity 1s ease; }
   body.circles .page-el { opacity: 0 !important; pointer-events: none !important; transition-delay: 0s; }
 
-  /* ---------- the round videos, orbiting her wedding look ---------- */
+
   #orbits { position: absolute; left: 0; top: 0; z-index: 10; display: none; }
   body.circles #orbits { display: block; }
   body.circles { overflow: auto; }
@@ -74,7 +71,7 @@
   .orb-in { width: 100%; height: 100%; animation: spin var(--t) linear infinite; animation-direction: var(--undir); }
   .ring:has(.orb:hover), .ring:has(.orb:hover) .orb-in,
   .ring:has(.orb.sound), .ring:has(.orb.sound) .orb-in { animation-play-state: paused; }
-  /* the open video sits above its neighbours */
+
   .ring:has(.orb.sound) { z-index: 2; }
   .orb.sound { z-index: 3; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -86,7 +83,7 @@
   }
   body.orbits-in .orb video { transform: scale(1); }
   body.orbits-in .orb:hover video { transform: scale(1.1); transition-delay: 0s; }
-  /* clicked: twice the size, with its comment underneath */
+
   body.orbits-in .orb.sound video, body.orbits-in .orb.sound:hover video { transform: scale(2); transition-delay: 0s; cursor: default; }
   .orb .comment {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(var(--d) + .6vw)); width: max-content; max-width: 16vw;
@@ -94,7 +91,7 @@
     opacity: 0; pointer-events: none; transition: opacity .4s; z-index: 2;
   }
   .orb.sound .comment { opacity: 1; }
-  /* add ?n to the address to see each round video's number (for writing the comments) */
+
   .orb .num {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; pointer-events: none;
     padding: .1vw .4vw; background: #000; color: #fff; font: 1vw/1.2 Georgia, serif;
