@@ -559,7 +559,7 @@ const N_CIRCLES = 34;
 // what each round video says. The number is the file: 1 = about_github/orb/c1.mp4.
 // Open the page with ?n at the end of the address to see the numbers on the circles.
 // ru: the text as written; en: what shows instead on hover (leave out for English texts);
-// side: where the text sits next to the circle: left, right, above or below.
+// side: where the text sits next to the circle: left, right, above or below; w: a wider text box, in vw.
 const COMMENTS = {
    1: { side: "below", ru: "так выглядят передачи в сизо",
         en: "this is what parcels to the pre-trial prison look like" },
@@ -573,20 +573,42 @@ const COMMENTS = {
         en: "Silent Hill at Kresty pre-trial prison" },
    9: { side: "below", ru: "Колпинский парк через который я каждый раз ходила в Кресты",
         en: "the park in Kolpino I walked through every time on my way to Kresty" },
+  11: { side: "right", ru: "в электричке Московский вокзал - Колпино",
+        en: "on the suburban train from Moskovsky station to Kolpino" },
+  12: { side: "right", ru: "автобус метро Звёздная - Колпино",
+        en: "the bus from Zvyozdnaya metro station to Kolpino" },
+  14: { side: "above", ru: "после подачи заявления в загс гуляю по центру Колпино",
+        en: "after filing the application at the registry office I take a walk around central Kolpino" },
+  15: { side: "above", ru: "в очереди в загсе",
+        en: "in the queue at the registry office" },
+  18: { side: "right", ru: "буду ли я скучать по Колпино?",
+        en: "will I miss Kolpino?" },
+  19: { side: "right", ru: "Фрида Крестовская - первые часы вне улицы",
+        en: "Frida Krestovskaya: her first hours off the street" },
   20: { side: "right", ru: "кошка Фрида Крестовская",
         en: "Frida Krestovskaya the cat" },
+  22: { side: "above", ru: "после Крестов я на вписках у друзей",
+        en: "after Kresty I crash at friends’ places" },
   23: { side: "left",  ru: "здесь я подала заявление о заключении брака в местный Колпинский загс",
         en: "here I filed our marriage application at the local Kolpino registry office" },
+  24: { side: "above", ru: "путь к крестам",
+        en: "the way to Kresty" },
+  27: { side: "right", ru: "не помню о чем этот кружок помню только, что кого-то жду",
+        en: "I don’t remember what this circle is about, only that I’m waiting for someone" },
+  28: { side: "right", ru: "здесь я получила письмо от Гликерия на голубой бумаге по совпадению помада на моих губах была тоже голубого цвета", w: 10,
+        en: "here I got a letter from Glikery on blue paper; by coincidence, my lipstick was blue too" },
   30: { side: "below", ru: "здесь я подала заявление в загс и еду на автобусе на встречу со следователем",
         en: "here I have filed the application at the registry office and I am on the bus to meet the investigator" },
   31: { side: "left",  ru: "in a bus to Kresty" },
   32: { side: "right", ru: "4 a.m. wake up to go to Kresty and Kisulya is trying to cheer me up" },
   33: { side: "left",  ru: "Кошка Кисуля",
         en: "Kisulya the cat" },
+  34: { side: "above", ru: "печатаю Гликерию фотографии наших любимых животных",
+        en: "printing photos of our beloved animals for Glikery" },
 };
 function commentHTML(c) {
   if (!c || !c.ru) return "";
-  return `<div class="comment ${c.side || "below"}"><span class="ru${c.en ? " has-en" : ""}">${c.ru}</span>` +
+  return `<div class="comment ${c.side || "below"}"${c.w ? ` style="max-width:${c.w}vw"` : ""}><span class="ru${c.en ? " has-en" : ""}">${c.ru}</span>` +
     (c.en ? `<span class="en">${c.en}</span>` : "") + `</div>`;
 }
 const SHOW_NUMBERS = new URLSearchParams(location.search).has("n");
