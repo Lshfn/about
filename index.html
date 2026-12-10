@@ -694,7 +694,8 @@ function hideCircles() {
 }
 
 // "my outfit at my prison wedding": clickable, what it opens comes later
-function openWedding() {}
+// the wedding page opens in its own tab, so this page stays as it is
+function openWedding() { window.open("wedding.html", "_blank"); }
 
 /* ================= back: one step back from wherever you are =================
    round videos -> story -> column (labels open) -> column -> diagonal; music -> column */

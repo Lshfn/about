@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my outfit at my prison wedding</title>
+<style>
+  @font-face { font-family: "Main";   src: url("339ccabede8788466fab66faa337be46.otf") format("opentype"); font-display: swap; }
+  @font-face { font-family: "Accent"; src: url("BentonModernTextItalic.otf") format("opentype"); font-display: swap; }
+
+  :root { --pink: #e444ac; --violet: #8562c8; --olive: #b7bb58; --ink: var(--pink); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--violet); }
+
+  /* ---------- the three layers ---------- */
+  #layers { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #layers .layer { cursor: pointer; }
+  .label {
+    position: fixed; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .5s;
+    font: italic 1.9vw/1.2 "Accent", Georgia, serif; max-width: 30vw;
+  }
+  .label.on { opacity: 1; }
+  #label-p { right: 6vw; bottom: 8vw; color: var(--violet); text-align: right; }
+  #label-g { left: 30vw; top: 33vw; color: var(--olive); }
+  #label-v { left: 9vw; top: 9vw; color: var(--pink); }
+
+  /* ---------- a section: its background opens out from where you clicked ---------- */
+  .section {
+    position: fixed; inset: 0; z-index: 3; visibility: hidden;
+    clip-path: circle(0 at var(--cx, 50%) var(--cy, 50%));
+    transition: clip-path 1.4s cubic-bezier(.6, 0, .3, 1), visibility 0s 1.4s;
+  }
+  .section.open { visibility: visible; clip-path: circle(150% at var(--cx, 50%) var(--cy, 50%)); transition: clip-path 1.4s cubic-bezier(.6, 0, .3, 1); }
+  #sec-p { background: var(--pink); }
+  #sec-g { background: linear-gradient(to bottom, #c2b35c 0%, #dc5a82 50%, #c2b35c 100%); }
+  #sec-v { background: var(--violet); }
+  .section h2 {
+    position: absolute; left: 0; right: 0; top: 1.6vw; margin: 0; text-align: center; z-index: 2; pointer-events: none;
+    font: italic normal 1.9vw/1.2 "Accent", Georgia, serif;
+  }
+  #sec-p h2 { color: var(--violet); }
+  #sec-g h2 { color: var(--olive); top: auto; bottom: 1.6vw; }
+  #sec-v h2 { color: var(--pink); }
+
+  /* the photos float; the script moves them */
+  .ph {
+    position: absolute; left: 0; top: 0; margin: 0; will-change: transform;
+    opacity: 0; transition: opacity 1.2s;
+  }
+  .section.open .ph { opacity: 1; transition-delay: .9s; }
+  .ph img { display: block; width: 100%; height: auto; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), box-shadow .45s; }
+  .ph:hover { z-index: 50; }
+  .ph:hover img { transform: scale(1.9); box-shadow: 0 1vw 3vw rgba(0,0,0,.25); }
+  .ph figcaption {
+    position: absolute; left: 50%; top: 100%; width: max-content; max-width: 22vw; transform: translate(-50%, 9vw);
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+    font: bold .95vw/1.25 "Times New Roman", Times, serif; color: var(--ink);
+  }
+  .ph:hover figcaption { opacity: 1; }
+  #sec-p .ph figcaption { color: var(--violet); }
+  #sec-g .ph figcaption { color: var(--olive); }
+  #sec-v .ph figcaption { color: var(--pink); }
+
+  /* ---------- corner buttons ---------- */
+  #back {
+    position: fixed; left: 2vw; top: 1.5vw; z-index: 20;
+    font: italic 1.5vw/1 "Accent", Georgia, serif; color: var(--ink); text-decoration: none; transition: color .6s;
+  }
+  #back:hover { color: #fff; }
+  #faces {
+    position: fixed; left: 2vw; bottom: 1.5vw; z-index: 20; display: flex; align-items: center; gap: .7vw;
+    background: none; border: 0; padding: 0; cursor: default; color: var(--ink); transition: color .6s;
+  }
+  #faces .face { display: block; width: 2.6vw; height: 2.6vw; }
+  #faces .note {
+    font: italic .95vw/1.25 "Accent", Georgia, serif; max-width: 22vw; text-align: left;
+    opacity: 0; transition: opacity .4s;
+  }
+  #faces:hover .note, #faces.show .note { opacity: 1; }
+  body[data-at="intro"] { --ink: var(--pink); }
+  body[data-at="p"] { --ink: var(--violet); }
+  body[data-at="g"] { --ink: var(--violet); }
+  body[data-at="v"] { --ink: var(--pink); }
+</style>
+</head>
+<body data-at="intro">
+
+<svg id="layers" viewBox="0 0 2000 1055" preserveAspectRatio="none" aria-label="three layers">
+  <defs>
+    <linearGradient id="band" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#c58f6c"/>
+      <stop offset=".45" stop-color="#da5a84"/>
+      <stop offset=".75" stop-color="#cf7f78"/>
+      <stop offset="1" stop-color="#c6b15c"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect class="layer" data-sec="v" x="0" y="0" width="2000" height="1055" fill="#8562c8"/>
+  <path class="layer" data-sec="g" filter="url(#soft)" fill="url(#band)"
+    d="M-40 1100 L-40 900 C20 860 110 840 190 880 C240 820 240 690 330 665 C410 650 430 760 510 760 C590 760 560 470 650 460
+       C730 455 770 540 810 520 C850 500 820 320 940 300 C1040 290 1060 400 1100 390 C1140 380 1140 270 1220 262
+       C1300 258 1330 310 1400 300 C1450 290 1440 210 1520 195 C1580 185 1620 210 1660 160 C1720 90 1760 40 1850 20
+       L2050 -20 L2050 1100 Z"/>
+  <path class="layer" data-sec="p" fill="#e444ac"
+    d="M0 1030 C60 1015 120 1005 150 995 C200 965 230 935 330 918 C380 915 420 922 460 945 C510 955 545 935 570 905
+       C600 870 600 830 640 790 C720 720 860 650 950 590 C1020 540 1060 460 1120 405 C1200 345 1360 315 1500 290
+       C1600 270 1660 240 1700 210 C1740 170 1760 110 1810 75 C1870 35 1940 20 2000 10 L2000 1055 L0 1055 Z"/>
+</svg>
+
+<div class="label" id="label-p">my birthday and writing together letters in prison (13/11/25)</div>
+<div class="label" id="label-g">allgenders party</div>
+<div class="label" id="label-v">prison wedding at SIZO Kresty (24/12/25)</div>
+
+<section class="section" id="sec-p"><h2>my birthday and writing together letters in prison (13/11/25)</h2></section>
+<section class="section" id="sec-g"><h2>allgenders party</h2></section>
+<section class="section" id="sec-v"><h2>prison wedding at SIZO Kresty (24/12/25)</h2></section>
+
+<a id="back" href="#">back</a>
+<button id="faces" type="button" aria-label="for my friends’ safety their faces are not shown">
+  <svg class="face" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#6e2a62" stroke-width="3"/>
+    <circle cx="33" cy="40" r="9" fill="#b7bb58"/>
+    <circle cx="67" cy="40" r="9" fill="#b7bb58"/>
+    <path d="M22 64 C32 76 68 76 78 62" fill="none" stroke="#b7bb58" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="10" y1="90" x2="90" y2="10" stroke="#6e2a62" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+  <span class="note">for my friends’ safety, their faces are not shown</span>
+</button>
+
+<script>
+// photos of each section: file in about_github/wedding/, its width / height, and a caption shown on hover ("" = none)
+const PHOTOS = {
+  p: [ // my birthday: they gather into a heart
+    ["b43", 750/1000, ""], ["b24", 1000/750, ""], ["b18", 1000/750, ""], ["b27", 1, ""],
+    ["b31", 748/1000, ""], ["b23", 1000/750, ""], ["b25", 750/1000, ""], ["b34", 1000/748, ""],
+  ],
+  g: [ // allgenders party: they keep drifting to the middle
+    ["p71", 752/1000, ""], ["p77", 1000/750, ""], ["p73", 1000/750, ""], ["p75", 1000/750, ""], ["p96", 750/1000, ""],
+    ["p99", 860/1000, ""], ["p98", 752/1000, ""], ["p100", 890/1000, ""], ["p85", 1000/750, ""], ["p79", 1000/750, ""],
+  ],
+  v: [ // prison wedding: they line up into a cross
+    ["w136", 750/1000, ""], ["w119", 1000/752, ""], ["w113", 1000/752, ""], ["w128", 1000/752, ""], ["w148", 750/1000, ""],
+    ["w221", 1000/752, ""], ["w204", 562/1000, ""], ["w180", 748/1000, ""], ["w7", 1000/748, ""], ["w114", 1000/752, ""],
+  ],
+};
+
+const body = document.body;
+let at = "intro";                       // intro, p, g or v
+const vw = () => innerWidth / 100, vh = () => innerHeight / 100;
+
+/* ---------- hover a layer: its caption shows; click it: its section opens ---------- */
+document.querySelectorAll("#layers .layer").forEach(l => {
+  const label = document.getElementById("label-" + l.dataset.sec);
+  l.addEventListener("mouseenter", () => label.classList.add("on"));
+  l.addEventListener("mouseleave", () => label.classList.remove("on"));
+  l.addEventListener("click", e => openSection(l.dataset.sec, e.clientX, e.clientY));
+});
+
+function openSection(k, x, y) {
+  if (at !== "intro") return;
+  const sec = document.getElementById("sec-" + k);
+  sec.style.setProperty("--cx", x + "px"); sec.style.setProperty("--cy", y + "px");
+  document.querySelectorAll(".label").forEach(l => l.classList.remove("on"));
+  build(k);
+  sec.classList.add("open");
+  at = k; body.dataset.at = k;
+}
+
+function closeSection() {
+  document.getElementById("sec-" + at).classList.remove("open");
+  at = "intro"; body.dataset.at = "intro";
+}
+
+/* the one way back: a section goes back to the layers; the layers close this tab
+   (it was opened from the main page, which is still there) */
+function goBack() {
+  if (at !== "intro") return closeSection();
+  if (window.opener) { window.close(); }
+  setTimeout(() => { location.href = "./"; }, 150);   // if the tab could not close itself
+}
+document.getElementById("back").addEventListener("click", e => { e.preventDefault(); goBack(); });
+addEventListener("keydown", e => { if (e.key === "Escape") goBack(); });
+document.getElementById("faces").addEventListener("click", e => e.currentTarget.classList.toggle("show"));
+
+/* ---------- the floating photos ---------- */
+const items = { p: [], g: [], v: [] };
+const built = {};
+
+function build(k) {
+  if (built[k]) return;
+  built[k] = true;
+  const sec = document.getElementById("sec-" + k);
+  PHOTOS[k].forEach(([file, ratio, caption], i) => {
+    const fig = document.createElement("figure");
+    fig.className = "ph";
+    const w = (ratio >= 1 ? 16 : 12) * (0.9 + Math.random() * 0.25);      // width in vw
+    fig.style.width = w + "vw";
+    fig.innerHTML = `<img src="about_github/wedding/${file}.jpg" alt="">` + (caption ? `<figcaption>${caption}</figcaption>` : "");
+    sec.appendChild(fig);
+    const it = {
+      el: fig, w, h: w / ratio, i, n: PHOTOS[k].length,
+      x: Math.random() * 100, y: Math.random() * 100 * vh() / vw(),   // in vw, start anywhere
+      ph: Math.random() * 6.28, f: 0.05 + Math.random() * 0.06,         // wander phase and speed
+      sp: Math.random() * 6.28, sf: 0.04 + Math.random() * 0.05,        // size breathing
+      hover: false,
+    };
+    fig.addEventListener("mouseenter", () => it.hover = true);
+    fig.addEventListener("mouseleave", () => it.hover = false);
+    items[k].push(it);
+  });
+}
+
+// where each photo is drawn to, in vw, centred on the screen
+function target(k, it, t) {
+  const W = 100, H = innerHeight / vw(), cx = W / 2, cy = H / 2 + 1;
+  const s = Math.min(W, H * 1.2);
+  if (k === "p") {                                   // heart
+    const a = it.i / it.n * Math.PI * 2;
+    const hx = 16 * Math.sin(a) ** 3;
+    const hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+    return [cx + hx * s * 0.025, cy - hy * s * 0.025 + s * 0.025];
+  }
+  if (k === "g") {                                   // pulled to the middle, slowly circling it
+    const a = it.i / it.n * Math.PI * 2 + t * 0.03;
+    const r = s * (0.06 + 0.1 * (0.5 + 0.5 * Math.sin(t * 0.07 + it.ph)));
+    return [cx + Math.cos(a) * r * 1.4, cy + Math.sin(a) * r];
+  }
+  // cross: a tall bar and a crossbar a third of the way down
+  const n = it.n, nh = 4, nv = n - nh;
+  const len = s * 0.72, arm = s * 0.27;
+  if (it.i < nv) return [cx, cy + s * 0.03 - len / 2 + len * (it.i + 0.5) / nv];
+  const j = it.i - nv, side = j % 2 ? 1 : -1, step = Math.floor(j / 2) + 1;
+  return [cx + side * arm * step / 2 * 1.25, cy + s * 0.03 - len / 2 + len * 0.3];
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  if (at !== "intro") {
+    items[at].forEach(it => {
+      if (!it.hover) {
+        const [tx, ty] = target(at, it, t);
+        const wx = Math.sin(t * it.f * 6.28 + it.ph) * 1.6, wy = Math.cos(t * it.f * 5 + it.ph * 1.3) * 1.3;
+        const k = 1 - Math.exp(-dt * 0.35);            // slow pull towards the shape
+        it.x += (tx + wx - it.x) * k;
+        it.y += (ty + wy - it.y) * k;
+        it.s = 1 + 0.14 * Math.sin(t * it.sf * 6.28 + it.sp);
+      }
+      const v = vw();
+      it.el.style.transform = `translate(${(it.x - it.w / 2) * v}px, ${(it.y - it.h / 2) * v}px) scale(${it.s || 1})`;
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
