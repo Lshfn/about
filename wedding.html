@@ -24,12 +24,23 @@
   #label-v { left: 9vw; top: 9vw; color: var(--pink); }
 
   /* ---------- a section: its background opens out from where you clicked ---------- */
+  /* a section opens out from where you clicked, in its own shape with soft edges:
+     the birthday as a heart, the party as a circle, the wedding as a cross */
+  @property --m { syntax: "<length>"; inherits: false; initial-value: 0px; }
   .section {
-    position: fixed; inset: 0; z-index: 3; visibility: hidden;
-    clip-path: circle(0 at var(--cx, 50%) var(--cy, 50%));
-    transition: clip-path 1.4s cubic-bezier(.6, 0, .3, 1), visibility 0s 1.4s;
+    position: fixed; inset: 0; z-index: 3; visibility: hidden; --m: 0px;
+    -webkit-mask-image: var(--shape); mask-image: var(--shape);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-size: var(--m) var(--m); mask-size: var(--m) var(--m);
+    -webkit-mask-position: calc(var(--cx, 50vw) - var(--m) / 2) calc(var(--cy, 50vh) - var(--m) / 2);
+    mask-position: calc(var(--cx, 50vw) - var(--m) / 2) calc(var(--cy, 50vh) - var(--m) / 2);
+    transition: --m 3.6s cubic-bezier(.1, .55, .45, 1), visibility 0s 3.6s; pointer-events: none;
   }
-  .section.open { visibility: visible; clip-path: circle(150% at var(--cx, 50%) var(--cy, 50%)); transition: clip-path 1.4s cubic-bezier(.6, 0, .3, 1); }
+  .section.open { visibility: visible; pointer-events: auto; --m: var(--end); transition: --m 4.2s cubic-bezier(.55, 0, .85, .45); }
+  .section.full { -webkit-mask-image: none; mask-image: none; }
+  #sec-p { --shape: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 120 120'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='3'/></filter><g filter='url(%23b)'><path d='M50 90 C20 68 3 50 3 30 C3 13 16 3 29 3 C39 3 46 9 50 18 C54 9 61 3 71 3 C84 3 97 13 97 30 C97 50 80 68 50 90 Z'/></g></svg>"); --end: 700vmax; }
+  #sec-g { --shape: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 120 120'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='3'/></filter><g filter='url(%23b)'><circle cx='50' cy='50' r='46'/></g></svg>"); --end: 420vmax; }
+  #sec-v { --shape: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 120 120'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='3'/></filter><g filter='url(%23b)'><rect x='36' y='0' width='28' height='100'/><rect x='8' y='22' width='84' height='26'/></g></svg>"); --end: 1300vmax; }
   #sec-p { background: var(--pink); }
   #sec-g { background: linear-gradient(to bottom, #c2b35c 0%, #dc5a82 50%, #c2b35c 100%); }
   #sec-v { background: var(--violet); }
@@ -47,9 +58,9 @@
     opacity: 0; transition: opacity 1.2s;
   }
   .section.open .ph { opacity: 1; transition-delay: .9s; }
-  .ph img { display: block; width: 100%; height: auto; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), box-shadow .45s; }
+  .ph img, .ph video { display: block; width: 100%; height: auto; transition: transform 1.4s cubic-bezier(.25, .8, .35, 1), box-shadow 1.4s; }
   .ph:hover { z-index: 50; }
-  .ph:hover img { transform: scale(1.9); box-shadow: 0 1vw 3vw rgba(0,0,0,.25); }
+  .ph:hover img, .ph:hover video { transform: scale(1.9); box-shadow: 0 1vw 3vw rgba(0,0,0,.25); }
   .ph figcaption {
     position: absolute; left: 50%; top: 100%; width: max-content; max-width: 22vw; transform: translate(-50%, 9vw);
     opacity: 0; transition: opacity .3s; pointer-events: none;
@@ -107,11 +118,11 @@
 </svg>
 
 <div class="label" id="label-p">my birthday and writing together letters in prison (13/11/25)</div>
-<div class="label" id="label-g">allgenders party</div>
+<div class="label" id="label-g">allgenders party 20/12/25</div>
 <div class="label" id="label-v">prison wedding at SIZO Kresty (24/12/25)</div>
 
 <section class="section" id="sec-p"><h2>my birthday and writing together letters in prison (13/11/25)</h2></section>
-<section class="section" id="sec-g"><h2>allgenders party</h2></section>
+<section class="section" id="sec-g"><h2>allgenders party 20/12/25</h2></section>
 <section class="section" id="sec-v"><h2>prison wedding at SIZO Kresty (24/12/25)</h2></section>
 
 <a id="back" href="#">back</a>
@@ -127,7 +138,8 @@
 </button>
 
 <script>
-// photos of each section: file in about_github/wedding/, its width / height, and a caption shown on hover ("" = none)
+// photos of each section: file in about_github/wedding/, its width / height, and a caption shown on hover ("" = none).
+// A name starting with v is a video (v1.mp4 …), the rest are .jpg
 const PHOTOS = {
   p: [ // my birthday: they gather into a heart
     ["b43", 750/1000, ""], ["b24", 1000/750, ""], ["b18", 1000/750, ""], ["b27", 1, ""],
@@ -140,6 +152,7 @@ const PHOTOS = {
   v: [ // prison wedding: they line up into a cross
     ["w136", 750/1000, ""], ["w119", 1000/752, ""], ["w113", 1000/752, ""], ["w128", 1000/752, ""], ["w148", 750/1000, ""],
     ["w221", 1000/752, ""], ["w204", 562/1000, ""], ["w180", 748/1000, ""], ["w7", 1000/748, ""], ["w114", 1000/752, ""],
+    ["v1", 16/9, ""], ["v2", 16/9, ""], ["v3", 16/9, ""],
   ],
 };
 
@@ -162,11 +175,20 @@ function openSection(k, x, y) {
   document.querySelectorAll(".label").forEach(l => l.classList.remove("on"));
   build(k);
   sec.classList.add("open");
+  clearTimeout(sec._full);
+  sec._full = setTimeout(() => sec.classList.add("full"), 4300);   // fully open: drop the mask
+  opened = performance.now() / 1000;
+  sec.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
   at = k; body.dataset.at = k;
 }
 
 function closeSection() {
-  document.getElementById("sec-" + at).classList.remove("open");
+  const sec = document.getElementById("sec-" + at);
+  clearTimeout(sec._full);
+  sec.classList.remove("full");
+  void sec.offsetWidth;                                  // put the mask back before it shrinks
+  sec.classList.remove("open");
+  setTimeout(() => sec.querySelectorAll("video").forEach(v => v.pause()), 3600);
   at = "intro"; body.dataset.at = "intro";
 }
 
@@ -194,11 +216,15 @@ function build(k) {
     fig.className = "ph";
     const w = (ratio >= 1 ? 16 : 12) * (0.9 + Math.random() * 0.25);      // width in vw
     fig.style.width = w + "vw";
-    fig.innerHTML = `<img src="about_github/wedding/${file}.jpg" alt="">` + (caption ? `<figcaption>${caption}</figcaption>` : "");
+    const media = file[0] === "v"
+      ? `<video src="about_github/wedding/${file}.mp4" muted loop autoplay playsinline preload="auto"></video>`
+      : `<img src="about_github/wedding/${file}.jpg" alt="">`;
+    fig.innerHTML = media + (caption ? `<figcaption>${caption}</figcaption>` : "");
     sec.appendChild(fig);
     const it = {
       el: fig, w, h: w / ratio, i, n: PHOTOS[k].length,
-      x: Math.random() * 100, y: Math.random() * 100 * vh() / vw(),   // in vw, start anywhere
+      x: 8 + Math.random() * 84, y: (0.12 + Math.random() * 0.76) * vh() / vw() * 100,   // in vw, start anywhere
+      hx: 8 + Math.random() * 84, hy: 0.12 + Math.random() * 0.76,   // where it drifts when the shape comes apart
       ph: Math.random() * 6.28, f: 0.05 + Math.random() * 0.06,         // wander phase and speed
       sp: Math.random() * 6.28, sf: 0.04 + Math.random() * 0.05,        // size breathing
       hover: false,
@@ -225,11 +251,20 @@ function target(k, it, t) {
     return [cx + Math.cos(a) * r * 1.4, cy + Math.sin(a) * r];
   }
   // cross: a tall bar and a crossbar a third of the way down
-  const n = it.n, nh = 4, nv = n - nh;
+  const n = it.n, nh = n >= 12 ? 6 : 4, nv = n - nh;
   const len = s * 0.72, arm = s * 0.27;
   if (it.i < nv) return [cx, cy + s * 0.03 - len / 2 + len * (it.i + 0.5) / nv];
   const j = it.i - nv, side = j % 2 ? 1 : -1, step = Math.floor(j / 2) + 1;
   return [cx + side * arm * step / 2 * 1.25, cy + s * 0.03 - len / 2 + len * 0.3];
+}
+
+// the shape gathers and comes apart again, slowly: 0 = scattered, 1 = gathered
+let opened = 0;
+const PERIOD = 30;   // seconds for one gather and scatter
+function gathered(t) {
+  const c = 0.5 - 0.5 * Math.cos((t - opened) / PERIOD * Math.PI * 2);
+  const x = Math.min(1, Math.max(0, (c - 0.15) / 0.7));
+  return x * x * (3 - 2 * x);
 }
 
 let last = performance.now();
@@ -237,9 +272,12 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = now / 1000;
   if (at !== "intro") {
+    const g = gathered(t), H = innerHeight / vw();
     items[at].forEach(it => {
       if (!it.hover) {
-        const [tx, ty] = target(at, it, t);
+        const [sx, sy] = target(at, it, t);
+        const ox = it.hx + Math.sin(t * 0.05 + it.ph) * 6, oy = it.hy * H + Math.cos(t * 0.04 + it.sp) * 5;
+        const tx = ox + (sx - ox) * g, ty = oy + (sy - oy) * g;
         const wx = Math.sin(t * it.f * 6.28 + it.ph) * 1.6, wy = Math.cos(t * it.f * 5 + it.ph * 1.3) * 1.3;
         const k = 1 - Math.exp(-dt * 0.35);            // slow pull towards the shape
         it.x += (tx + wx - it.x) * k;
