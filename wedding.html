@@ -58,13 +58,16 @@
     opacity: 0; transition: opacity 1.2s;
   }
   .section.open .ph { opacity: 1; transition-delay: .9s; }
-  .ph img, .ph video { display: block; width: 100%; height: auto; transition: transform 1.4s cubic-bezier(.25, .8, .35, 1), box-shadow 1.4s; }
+  /* the photo and its caption grow together, so the caption is part of the photo */
+  .ph .in { position: relative; transition: transform 1.4s cubic-bezier(.25, .8, .35, 1); }
+  .ph img, .ph video { display: block; width: 100%; height: auto; transition: box-shadow 1.4s; }
   .ph:hover { z-index: 50; }
-  .ph:hover img, .ph:hover video { transform: scale(1.9); box-shadow: 0 1vw 3vw rgba(0,0,0,.25); }
-  .ph figcaption {
-    position: absolute; left: 50%; top: 100%; width: max-content; max-width: 22vw; transform: translate(-50%, 9vw);
+  .ph:hover .in { transform: scale(1.9); }
+  .ph:hover img, .ph:hover video { box-shadow: 0 .5vw 1.6vw rgba(0,0,0,.25); }
+  .ph figcaption {   /* sizes are halved: it is seen 1.9 times larger */
+    position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: .3vw .2vw .4vw;
     opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center;
-    font: bold .95vw/1.25 "Times New Roman", Times, serif; color: var(--ink);
+    font: bold .5vw/1.25 "Times New Roman", Times, serif; color: var(--ink);
   }
   .ph:hover figcaption { opacity: 1; pointer-events: auto; }
   /* Russian caption; with the mouse on it, the English one */
@@ -235,9 +238,7 @@ function build(k) {
     const text = Array.isArray(caption)
       ? `<span class="ru">${caption[0]}</span><span class="en">${caption[1]}</span>`
       : caption;
-    fig.innerHTML = media + (text ? `<figcaption>${text}</figcaption>` : "");
-    // the caption sits just under the enlarged photo (it grows 1.9 times around its centre)
-    if (text) fig.querySelector("figcaption").style.transform = `translate(-50%, ${(w / ratio) * 0.45 + 0.6}vw)`;
+    fig.innerHTML = `<div class="in">${media}${text ? `<figcaption>${text}</figcaption>` : ""}</div>`;
     sec.appendChild(fig);
     const it = {
       el: fig, w, h: w / ratio, i, n: PHOTOS[k].length,
