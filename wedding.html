@@ -63,10 +63,14 @@
   .ph:hover img, .ph:hover video { transform: scale(1.9); box-shadow: 0 1vw 3vw rgba(0,0,0,.25); }
   .ph figcaption {
     position: absolute; left: 50%; top: 100%; width: max-content; max-width: 22vw; transform: translate(-50%, 9vw);
-    opacity: 0; transition: opacity .3s; pointer-events: none;
+    opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center;
     font: bold .95vw/1.25 "Times New Roman", Times, serif; color: var(--ink);
   }
-  .ph:hover figcaption { opacity: 1; }
+  .ph:hover figcaption { opacity: 1; pointer-events: auto; }
+  /* Russian caption; with the mouse on it, the English one */
+  .ph figcaption .en { display: none; }
+  .ph figcaption:hover .ru { display: none; }
+  .ph figcaption:hover .en { display: inline; }
   #sec-p .ph figcaption { color: var(--violet); }
   #sec-g .ph figcaption { color: var(--olive); }
   #sec-v .ph figcaption { color: var(--pink); }
@@ -139,11 +143,20 @@
 
 <script>
 // photos of each section: file in about_github/wedding/, its width / height, and a caption shown on hover ("" = none).
+// A caption can be ["русский", "English"]: the Russian one shows, the English one while the mouse is on it.
 // A name starting with v is a video (v1.mp4 …), the rest are .jpg
 const PHOTOS = {
   p: [ // my birthday: they gather into a heart
-    ["b43", 750/1000, ""], ["b24", 1000/750, ""], ["b18", 1000/750, ""], ["b27", 1, ""],
-    ["b31", 748/1000, ""], ["b23", 1000/750, ""], ["b25", 750/1000, ""], ["b34", 1000/748, ""],
+    ["b43", 750/1000, ""],
+    ["b24", 1000/750, ["Шуша создает праздничное настроение", "Shusha sets the festive mood"]],
+    ["b18", 1000/750, ""], ["b27", 1, ""],
+    ["bcat", 754/1000, ["Фрида в этот день отправилась из Крестов домой", "On this day Frida left Kresty and went home"]],
+    ["b31", 748/1000, ""],
+    ["b23", 1000/750, ["Иля приготовила торт эрл грей", "Ilya baked an Earl Grey cake"]],
+    ["v4", 9/16, ""],
+    ["b25", 750/1000, ""],
+    ["b34", 1000/748, ["Кристина подарила цветы", "Kristina gave me flowers"]],
+    ["bstickers", 748/1000, ["наклейки для украшения писем Гликерию", "stickers to decorate my letters to Glikery"]],
   ],
   g: [ // allgenders party: they keep drifting to the middle
     ["p71", 752/1000, ""], ["p77", 1000/750, ""], ["p73", 1000/750, ""], ["p75", 1000/750, ""], ["p96", 750/1000, ""],
@@ -219,7 +232,12 @@ function build(k) {
     const media = file[0] === "v"
       ? `<video src="about_github/wedding/${file}.mp4" muted loop autoplay playsinline preload="auto"></video>`
       : `<img src="about_github/wedding/${file}.jpg" alt="">`;
-    fig.innerHTML = media + (caption ? `<figcaption>${caption}</figcaption>` : "");
+    const text = Array.isArray(caption)
+      ? `<span class="ru">${caption[0]}</span><span class="en">${caption[1]}</span>`
+      : caption;
+    fig.innerHTML = media + (text ? `<figcaption>${text}</figcaption>` : "");
+    // the caption sits just under the enlarged photo (it grows 1.9 times around its centre)
+    if (text) fig.querySelector("figcaption").style.transform = `translate(-50%, ${(w / ratio) * 0.45 + 0.6}vw)`;
     sec.appendChild(fig);
     const it = {
       el: fig, w, h: w / ratio, i, n: PHOTOS[k].length,
