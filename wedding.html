@@ -148,6 +148,10 @@
 // photos of each section: file in about_github/wedding/, its width / height, and a caption shown on hover ("" = none).
 // A caption can be ["русский", "English"]: the Russian one shows, the English one while the mouse is on it.
 // A name starting with v is a video (v1.mp4 …), the rest are .jpg
+const DRESS = [
+  "в этот день-аналог девичника мы расписывали моё свадебное платье, чтобы во время свадьбы, куда пустят только меня, Гликерий мог почитать послания от друзей",
+  "on this day, our version of a bachelorette party, we painted my wedding dress, so that at the wedding, where only I would be let in, Glikery could read messages from our friends",
+];
 const PHOTOS = {
   p: [ // my birthday: they gather into a heart
     ["b43", 750/1000, ""],
@@ -162,8 +166,10 @@ const PHOTOS = {
     ["bstickers", 748/1000, ["наклейки для украшения писем Гликерию", "stickers to decorate our letters to Glikery"]],
   ],
   g: [ // allgenders party: they keep drifting to the middle
-    ["p71", 752/1000, ""], ["p77", 1000/750, ""], ["p73", 1000/750, ""], ["p75", 1000/750, ""], ["p96", 750/1000, ""],
-    ["p99", 860/1000, ""], ["p98", 752/1000, ""], ["p100", 890/1000, ""], ["p85", 1000/750, ""], ["p79", 1000/750, ""],
+    ["p71", 752/1000, ""], ["p77", 1000/750, DRESS], ["p73", 750/1000, ""], ["pdog", 1000/750, ["Харли светится", "Harley is glowing"]],
+    ["p75", 1000/750, ""], ["p96", 750/1000, ["Лиза сделала мне фату", "Liza made my veil"]], ["pwriting", 1000/750, ""],
+    ["p99", 860/1000, ""], ["p98", 752/1000, ""], ["pcat", 1000/750, ["котик Стаси", "Stasya’s cat"]],
+    ["p100", 890/1000, ""], ["p85", 1000/750, ""], ["pbrushes", 1000/750, ""], ["p79", 1000/750, ""],
   ],
   v: [ // prison wedding: they line up into a cross
     ["w136", 750/1000, ""], ["w119", 1000/752, ""], ["w113", 1000/752, ""], ["w128", 1000/752, ""], ["w148", 750/1000, ""],
