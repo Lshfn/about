@@ -22,8 +22,12 @@
       normal: { file: "alien-normal.png", frames: 5,  ms: 167, hx: 5, hy: 3 },
       link:   { file: "alien-click.png",  frames: 12, ms: 67,  hx: 3, hy: 3 },
       fidget: { file: "fidget.png",       frames: 18, ms: 20,  hx: 0, hy: 0 },
+      circle: { file: "pinkwait.png",     frames: 15, ms: 117, hx: 0, hy: 0 },
     },
   };
+  // while the page is in one of these states, one cursor everywhere (the round videos: PinkWait,
+  // rw-designer.com/cursor-set/pink-flowers, public domain)
+  const WHOLE = { alien: [["body.circles", "circle"]] }[me.dataset.set] || [];
   const set = SETS[me.dataset.set] || SETS.angel;
   const KINDS = Object.fromEntries(Object.entries(set).filter(([k]) => k !== "still"));
 
@@ -53,6 +57,8 @@
 
   // what the page itself wants here (read with ours switched off for a moment)
   function wanted(target) {
+    const whole = WHOLE.find(([sel]) => document.querySelector(sel));
+    if (whole) return whole[1];
     if (!(target instanceof Element)) return "normal";
     const on = root.classList.contains("fxcur");
     root.classList.remove("fxcur");
@@ -83,6 +89,7 @@
 
   // the page changes under a still mouse (a click opens something): look again
   addEventListener("click", e => setTimeout(() => setKind(wanted(document.elementFromPoint(e.clientX, e.clientY))), 60));
+  addEventListener("keydown", () => setTimeout(() => setKind(wanted(document.elementFromPoint(lastX, lastY))), 60));
 
   document.addEventListener("mouseleave", () => el.classList.remove("on"));
   addEventListener("blur", () => el.classList.remove("on"));
