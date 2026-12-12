@@ -1,14 +1,31 @@
-/* Angel Fire cursors (by AJaxx, rw-designer.com/cursor-set/angel-fire), animated.
-   Browsers can't play .ani cursors, so the real cursor is hidden and a drawn one follows the mouse:
-   the "normal" strip everywhere, the "link" strip wherever the page's own cursor would be a pointer. */
+/* Animated cursors from rw-designer.com. Browsers can't play .ani cursors, so the real cursor is hidden
+   and a drawn one follows the mouse: the "normal" strip everywhere, the "link" strip wherever the page's
+   own cursor would be a pointer, and an element marked data-cursor="name" (while it is clickable) gets that strip.
+   Which set: <script src=".../cursor.js" data-set="alien"> ; without data-set it is Angel Fire.
+     angel:  Angel Fire by AJaxx            (rw-designer.com/cursor-set/angel-fire)
+     alien:  Alien Purple "Normal 2" + "Busy" (rw-designer.com/cursor-set/alien-purple)
+     fidget: Rainbow fidget                 (rw-designer.com/cursor-set/spinning-fidgets, public domain)
+   file: strip of frames, frames: how many, ms: per frame, hx/hy: the hotspot at the shown size (32 px) */
 (function () {
   if (!matchMedia("(pointer: fine)").matches) return;   // phones and tablets keep their own
-  const base = document.currentScript.src.replace(/[^/]*$/, "");
-  const SIZE = 32;                                       // shown size, px
-  const KINDS = {
-    normal: { file: "normal.png", frames: 58, ms: 83, hx: 1, hy: 2 },
-    link:   { file: "link.png",   frames: 39, ms: 83, hx: 1, hy: 2 },
+  const me = document.currentScript;
+  const base = me.src.replace(/[^/]*$/, "");
+  const SIZE = 32;
+  const SETS = {
+    angel: {
+      still: ["normal-still.png", 1, 2],
+      normal: { file: "normal.png", frames: 58, ms: 83, hx: 1, hy: 2 },
+      link:   { file: "link.png",   frames: 39, ms: 83, hx: 1, hy: 2 },
+    },
+    alien: {
+      still: ["alien-normal-still.png", 5, 3],
+      normal: { file: "alien-normal.png", frames: 5,  ms: 167, hx: 5, hy: 3 },
+      link:   { file: "alien-click.png",  frames: 12, ms: 67,  hx: 3, hy: 3 },
+      fidget: { file: "fidget.png",       frames: 18, ms: 20,  hx: 0, hy: 0 },
+    },
   };
+  const set = SETS[me.dataset.set] || SETS.angel;
+  const KINDS = Object.fromEntries(Object.entries(set).filter(([k]) => k !== "still"));
 
   const css = document.createElement("style");
   css.textContent = `
@@ -23,49 +40,49 @@
   `;
   document.head.appendChild(css);
 
-  // still versions as real cursors until the mouse first moves
+  // the still first frame as the real cursor until the mouse first moves
   const still = document.createElement("style");
-  still.textContent = `html { cursor: url("${base}normal-still.png") 1 2, auto; }`;
+  still.textContent = `html { cursor: url("${base}${set.still[0]}") ${set.still[1]} ${set.still[2]}, auto; }`;
   document.head.appendChild(still);
 
   const el = document.createElement("div");
   el.id = "fxcur";
   el.className = "normal";
   const root = document.documentElement;
-  let kind = "normal";
+  let kind = "normal", lastX = -100, lastY = -100;
 
-  // what cursor the page itself wants here (read with ours switched off for a moment)
+  // what the page itself wants here (read with ours switched off for a moment)
   function wanted(target) {
+    if (!(target instanceof Element)) return "normal";
+    const on = root.classList.contains("fxcur");
     root.classList.remove("fxcur");
-    const c = target instanceof Element ? getComputedStyle(target).cursor : "auto";
-    root.classList.add("fxcur");
-    return c === "pointer" ? "link" : "normal";
+    const c = getComputedStyle(target).cursor;
+    if (on) root.classList.add("fxcur");
+    if (c !== "pointer") return "normal";
+    const special = target.closest("[data-cursor]");
+    return special && KINDS[special.dataset.cursor] ? special.dataset.cursor : "link";
   }
-
-  function place(e) {
+  function setKind(k) {
+    if (k === kind) return;
+    el.classList.replace(kind, k); kind = k; place();
+  }
+  function place() {
     const c = KINDS[kind];
-    el.style.transform = `translate(${e.clientX - c.hx}px, ${e.clientY - c.hy}px)`;
+    el.style.transform = `translate(${lastX - c.hx}px, ${lastY - c.hy}px)`;
   }
 
   addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse") return;
-    if (!el.isConnected) { document.body.appendChild(el); root.classList.add("fxcur"); still.remove(); }
+    lastX = e.clientX; lastY = e.clientY;
+    if (!el.isConnected) { document.body.appendChild(el); root.classList.add("fxcur"); still.remove(); setKind(wanted(e.target)); }
     el.classList.add("on");
-    place(e);
+    place();
   }, { passive: true });
 
-  addEventListener("pointerover", e => {
-    if (e.pointerType !== "mouse") return;
-    const k = wanted(e.target);
-    if (k !== kind) { el.classList.replace(kind, k); kind = k; place(e); }
-  }, { passive: true });
+  addEventListener("pointerover", e => { if (e.pointerType === "mouse") setKind(wanted(e.target)); }, { passive: true });
 
   // the page changes under a still mouse (a click opens something): look again
-  addEventListener("click", e => setTimeout(() => {
-    const t = document.elementFromPoint(e.clientX, e.clientY);
-    const k = wanted(t);
-    if (k !== kind) { el.classList.replace(kind, k); kind = k; }
-  }, 50));
+  addEventListener("click", e => setTimeout(() => setKind(wanted(document.elementFromPoint(e.clientX, e.clientY))), 60));
 
   document.addEventListener("mouseleave", () => el.classList.remove("on"));
   addEventListener("blur", () => el.classList.remove("on"));
