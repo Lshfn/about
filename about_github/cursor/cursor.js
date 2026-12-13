@@ -6,6 +6,7 @@
      alien:  Alien Purple "Normal 2" + "Busy" (rw-designer.com/cursor-set/alien-purple)
      fidget: Rainbow fidget                 (rw-designer.com/cursor-set/spinning-fidgets, public domain)
      glow:   Glow by NuLL                   (rw-designer.com/cursor-detail/148769, public domain): the teal ball and the days page
+     butterfly: Fractal Butterfly normal select by adrenochromedream (rw-designer.com/cursor-detail/103958, public domain): the blue ball and the music
    file: strip of frames, frames: how many, ms: per frame, hx/hy: the hotspot at the shown size (32 px) */
 (function () {
   if (!matchMedia("(pointer: fine)").matches) return;   // phones and tablets keep their own
@@ -25,12 +26,13 @@
       fidget: { file: "fidget.png",       frames: 18, ms: 20,  hx: 0, hy: 0 },
       circle: { file: "pinkwait.png",     frames: 15, ms: 117, hx: 0, hy: 0 },
       glow:   { file: "glow.png",         frames: 7,  ms: 117, hx: 2, hy: 2 },
+      butterfly: { file: "butterfly.png", frames: 148, ms: 33, hx: 0, hy: 0 },
     },
   };
   // while the page is in one of these states, one cursor everywhere (the round videos: PinkWait,
   // rw-designer.com/cursor-set/pink-flowers, public domain)
-  // and the days page: Glow everywhere on it
-  const WHOLE = { alien: [["body.circles", "circle"], ["body.days", "glow"]] }[me.dataset.set] || [];
+  // the days page: Glow everywhere on it; the music: the butterfly everywhere in it
+  const WHOLE = { alien: [["body.circles", "circle"], ["body.days", "glow"], ["body.music", "butterfly"]] }[me.dataset.set] || [];
   const set = SETS[me.dataset.set] || SETS.angel;
   const KINDS = Object.fromEntries(Object.entries(set).filter(([k]) => k !== "still"));
 
