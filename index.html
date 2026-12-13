@@ -33,6 +33,16 @@
     transition: opacity .8s ease, transform .8s cubic-bezier(.3, 1.4, .5, 1);
   }
   body.spiral:not(.story):not(.music) #figure #spiral { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  /* the teal ball in the column: dates fly around her; a date opens its day */
+  #dates { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+  #dates a {
+    position: absolute; left: 0; top: 0; white-space: nowrap; text-decoration: none;
+    font: italic 1.6vw/1 "Accent", Georgia, serif; color: #1fb8ad;
+    text-shadow: 0 0 .5vw rgba(63, 217, 207, .7);
+    opacity: 0; transition: opacity .8s ease, color .35s ease, font-size .35s ease;
+  }
+  body.dates:not(.story):not(.music) #dates a { opacity: 1; pointer-events: auto; cursor: pointer; }
+  #dates a:hover { color: #ff4fc0; font-size: 1.8vw; text-shadow: 0 0 .5vw rgba(255, 79, 192, .5); }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
 
@@ -266,6 +276,7 @@
   <img id="spiral" src="about_github/spiral.gif" alt="" aria-hidden="true">
   <img id="story-img" src="about_github/court_kiss.jpg" alt="he carries me and we kiss by the door of the Kuibyshevsky District Court, St Petersburg">
   <span id="release">5th June 2026 Glikery was released</span>
+  <div id="dates" aria-label="days"></div>
 </div>
 <a id="part" class="abs story-el page-el" href="#">this is my part of the story</a>
 
@@ -470,6 +481,8 @@ balls.forEach(ball => {
     if (!isGathered() || ball.classList.contains("open")) return;
     // the green ball shows no words: the spiral appears around her instead (once; back takes it away)
     if (ball.id === "s2") { body.classList.add("spiral"); return; }
+    // the teal ball shows no words either: the dates start flying around her (back takes them away)
+    if (ball.id === "s4") { showDates(); return; }
     const d = label.offsetWidth + img.offsetWidth * .5;
     ball.style.setProperty("--roll", d + "px");
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
@@ -480,6 +493,37 @@ balls.forEach(ball => {
 });
 
 const vwToPx = v => parseFloat(v) * innerWidth / 100;
+
+/* ================= the teal ball: dates flying around her ================= */
+// [the date as it shows, the page it opens] - add more days here
+const DATES = [
+  ["13/12/26", "days.html"],
+];
+const datesBox = document.getElementById("dates");
+const dateEls = DATES.map(([label, href], i) => {
+  const a = document.createElement("a");
+  a.href = href; a.textContent = label;
+  datesBox.appendChild(a);
+  // each date gets its own loop around her: its own speeds and starting point
+  return { a, p: i * 2.4 + Math.random() * 6.28, q: Math.random() * 6.28,
+           w1: .22 + Math.random() * .12, w2: .31 + Math.random() * .12 };
+});
+let datesFlying = false;
+function flyDates(now) {
+  if (!body.classList.contains("dates")) { datesFlying = false; return; }
+  const t = now / 1000, rx = vwToPx(8), ry = vwToPx(10);   // how far from her middle they go
+  dateEls.forEach(d => {
+    const x = Math.sin(t * d.w1 + d.p) * rx, y = Math.sin(t * d.w2 + d.q) * ry;
+    d.a.style.transform = `translate(calc(${x.toFixed(1)}px - 50%), calc(${y.toFixed(1)}px - 50%))`;
+  });
+  if (!reduce) requestAnimationFrame(flyDates); else datesFlying = false;
+}
+function showDates() {
+  body.classList.add("dates");
+  if (!datesFlying) { datesFlying = true; requestAnimationFrame(flyDates); }
+}
+// a date opens its page in this tab
+datesBox.addEventListener("click", e => e.stopPropagation());
 
 function enterStory() {
   if (body.classList.contains("music")) leaveMusic();
@@ -493,7 +537,7 @@ function enterStory() {
     b.style.setProperty("--turn", (dist / (Math.PI * d) * 360).toFixed(0) + "deg");
     b.classList.remove("open");
   });
-  body.classList.remove("spiral");
+  body.classList.remove("spiral", "dates");
   body.classList.add("story", "gathered");
 }
 
@@ -579,7 +623,7 @@ function fly(now) {
 }
 function enterMusic() {
   balls.forEach(b => b.classList.remove("open"));
-  body.classList.remove("spiral");
+  body.classList.remove("spiral", "dates");
   body.classList.add("music");
   playTrack();
   if (!flying) { flying = true; requestAnimationFrame(fly); }
@@ -737,8 +781,8 @@ function goBack() {
   if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
   else if (body.classList.contains("music")) leaveMusic();
-  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral")) {
-    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral");
+  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("dates")) {
+    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "dates");
   }
   else body.classList.remove("gathered");
 }
