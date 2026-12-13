@@ -6,6 +6,7 @@
 <title>days</title>
 <link rel="icon" type="image/png" sizes="256x256" href="https://dariaivans.neocities.org/favicon/9692-256x256x32.png">
 <style>
+  @font-face { font-family: "Main";   src: url("339ccabede8788466fab66faa337be46.otf") format("opentype"); font-display: swap; }
   @font-face { font-family: "Accent"; src: url("BentonModernTextItalic.otf") format("opentype"); font-display: swap; }
   html, body { margin: 0; background: #000; }
   body { position: relative; min-height: 100vh; height: 56vw; overflow-x: hidden; }
@@ -23,19 +24,21 @@
 
   /* the texts, each on its own background picture */
   .say { box-sizing: border-box; background: center / 100% 100% no-repeat;
-         font: 1.3vw/1.2 "Varela Round", "Arial Rounded MT Bold", sans-serif; color: #e8e46a; letter-spacing: .03em; }
-  #t1 { left: 4.8vw; top: 8.3vw; width: 25.1vw; height: 15.4vw; padding: 2.9vw 1.2vw 0 3.1vw;
+         font: 1.55vw/1.2 "Main", Georgia, serif; color: #e8e46a; letter-spacing: .03em; }
+  #t1 { left: 4.8vw; top: 8.3vw; width: 27vw; height: 15.4vw; padding: 2.4vw 1.2vw 0 3.3vw; white-space: nowrap;
         background-image: url("about_github/days/blob.png"); }
-  #t2 { left: 62.2vw; top: 7.6vw; width: 19vw; height: 8.4vw; padding: 2vw 1vw 0 1.1vw;
+  #t2 { left: 62.2vw; top: 7.6vw; width: 19vw; height: 8.4vw; padding: 2vw 2.2vw 0 2.3vw;
         background-image: url("about_github/days/haze.png"); color: #dcdc6a; }
 
-  /* the photos and videos: on hover they slowly grow, and come back when the mouse leaves */
-  .pic { object-fit: cover; display: block; transition: transform 1.4s cubic-bezier(.3, .7, .25, 1); }
-  .pic:hover { transform: scale(1.7); z-index: 5; }
+  /* the photos and videos, whole, never cropped. On hover the small ones slowly grow and the big ones
+     slowly shrink (--s on each); they come back just as slowly when the mouse leaves */
+  /* the mouse is caught by the frame, which keeps its size, so a shrinking one doesn't slip away from under it */
+  .box:hover { z-index: 5; }
+  .pic { display: block; width: 100%; height: auto; transition: transform 2.6s cubic-bezier(.45, 0, .25, 1); }
+  .box:hover .pic { transform: scale(var(--s, 1)); }
+  .small { --s: 2.2; }
+  .big   { --s: .65; }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
 <script src="about_github/cursor/cursor.js" data-set="alien" defer></script>
 </head>
 <body>
@@ -43,19 +46,19 @@
 <video id="bg" src="about_github/days/days.mp4" poster="about_github/days/days-poster.jpg" autoplay muted loop playsinline aria-label="the sea and the city under a cloudy sky"></video>
 <a id="back" href="./">back</a>
 
-<div id="t1" class="abs say">Today was a really good day<br>we stayed at the beach all day - dogs and me<br>there were these birds also<br>I don't know their names yet</div>
+<div id="t1" class="abs say">Today was a really good day<br>we stayed at the beach all day -<br>dogs and me<br>there were these birds also<br>I don't know their names yet</div>
 <div id="t2" class="abs say">+ 15, and the wind was sweet and warm</div>
 
 <!-- where each one sits is the white outline on the sketch -->
-<img class="abs pic" src="about_github/days/p7.jpg" style="left:80.2vw; top:2.2vw;  width:10.2vw; height:5.8vw;  object-position:50% 55%" alt="a crane and snowy mountains over the stony beach">
-<img class="abs pic" src="about_github/days/p6.jpg" style="left:40.1vw; top:6.5vw;  width:22.8vw; height:13.1vw" alt="me on the beach with the two dogs, the sea and the clouds">
-<img class="abs pic" src="about_github/days/p2.jpg" style="left:70.2vw; top:17.1vw; width:22.8vw; height:12.4vw" alt="me and the red dog under the clouds">
-<img class="abs pic" src="about_github/days/p3.jpg" style="left:7.7vw;  top:28.9vw; width:11vw;   height:5.7vw;  object-position:50% 35%" alt="the black dog's nose close up">
-<video class="abs pic" src="about_github/days/v1.mp4" poster="about_github/days/v1-poster.jpg" style="left:34vw; top:24.6vw; width:4.8vw; height:10.8vw" autoplay muted loop playsinline aria-label="a video from the beach"></video>
-<img class="abs pic" src="about_github/days/p4.jpg" style="left:48.1vw; top:30.6vw; width:7.8vw;  height:5.4vw" alt="the red dog's nose from below against the sky">
-<video class="abs pic" src="about_github/days/v2.mp4" poster="about_github/days/v2-poster.jpg" style="left:81vw; top:31.2vw; width:9.1vw; height:16.2vw" autoplay muted loop playsinline aria-label="another video from the beach"></video>
-<img class="abs pic" src="about_github/days/p5.jpg" style="left:8.6vw;  top:41.7vw; width:10.8vw; height:7.4vw" alt="the black dog's nose and me behind it">
-<img class="abs pic" src="about_github/days/p1.jpg" style="left:57vw;   top:40.8vw; width:18.2vw; height:9.2vw;  object-position:50% 45%" alt="the black dog lying on the stones by my legs">
+<div class="abs box small" style="left:81vw;   top:2.2vw;  width:7vw"><img class="pic" src="about_github/days/p7.jpg" alt="a crane and snowy mountains over the stony beach"></div>
+<div class="abs box big" style="left:40.1vw; top:6.5vw;  width:20vw"><img class="pic" src="about_github/days/p6.jpg" alt="me on the beach with the two dogs, the sea and the clouds"></div>
+<div class="abs box big" style="left:70.2vw; top:16.6vw; width:19vw"><img class="pic" src="about_github/days/p2.jpg" alt="me and the red dog under the clouds"></div>
+<div class="abs box small" style="left:7.7vw;  top:28.9vw; width:11vw"><img class="pic" src="about_github/days/p3.jpg" alt="the black dog's nose close up"></div>
+<div class="abs box small" style="left:34vw; top:24.6vw; width:4.8vw"><video class="pic" src="about_github/days/v1.mp4" poster="about_github/days/v1-poster.jpg" autoplay muted loop playsinline aria-label="a video from the beach"></video></div>
+<div class="abs box small" style="left:48.1vw; top:30.6vw; width:7.8vw"><img class="pic" src="about_github/days/p4.jpg" alt="the red dog's nose from below against the sky"></div>
+<div class="abs box big" style="left:81vw; top:32.2vw; width:9.1vw"><video class="pic" src="about_github/days/v2.mp4" poster="about_github/days/v2-poster.jpg" autoplay muted loop playsinline aria-label="another video from the beach"></video></div>
+<div class="abs box small" style="left:8.6vw;  top:41.7vw; width:10.8vw"><img class="pic" src="about_github/days/p5.jpg" alt="the black dog's nose and me behind it"></div>
+<div class="abs box big" style="left:61vw;   top:38.6vw; width:10vw"><img class="pic" src="about_github/days/p1.jpg" alt="the black dog lying on the stones by my legs"></div>
 <script>
 // back: to the page this came from, as it was left; opened on its own, to the main page
 function goBack() {
