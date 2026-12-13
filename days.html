@@ -7,23 +7,55 @@
 <link rel="icon" type="image/png" sizes="256x256" href="https://dariaivans.neocities.org/favicon/9692-256x256x32.png">
 <style>
   @font-face { font-family: "Accent"; src: url("BentonModernTextItalic.otf") format("opentype"); font-display: swap; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  html, body { margin: 0; background: #000; }
+  body { position: relative; min-height: 100vh; height: 56vw; overflow-x: hidden; }
   /* the whole page is the video */
   #bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
   /* the one way back */
   #back {
-    position: fixed; left: 2vw; top: 1.5vw; z-index: 2;
+    position: fixed; left: 2vw; top: 1.5vw; z-index: 6;
     font: italic 1.5vw/1 "Accent", Georgia, serif; color: #fff; text-decoration: none;
     text-shadow: 0 0 .4vw rgba(0, 0, 0, .35);
   }
   #back:hover { color: #ff4fc0; }
+
+  .abs { position: absolute; z-index: 1; }
+
+  /* the texts, each on its own background picture */
+  .say { box-sizing: border-box; background: center / 100% 100% no-repeat;
+         font: 1.3vw/1.2 "Varela Round", "Arial Rounded MT Bold", sans-serif; color: #e8e46a; letter-spacing: .03em; }
+  #t1 { left: 4.8vw; top: 8.3vw; width: 25.1vw; height: 15.4vw; padding: 2.9vw 1.2vw 0 3.1vw;
+        background-image: url("about_github/days/blob.png"); }
+  #t2 { left: 62.2vw; top: 7.6vw; width: 19vw; height: 8.4vw; padding: 2vw 1vw 0 1.1vw;
+        background-image: url("about_github/days/haze.png"); color: #dcdc6a; }
+
+  /* the photos and videos: on hover they slowly grow, and come back when the mouse leaves */
+  .pic { object-fit: cover; display: block; transition: transform 1.4s cubic-bezier(.3, .7, .25, 1); }
+  .pic:hover { transform: scale(1.7); z-index: 5; }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
 <script src="about_github/cursor/cursor.js" data-set="alien" defer></script>
 </head>
 <body>
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0">days</h1>
 <video id="bg" src="about_github/days/days.mp4" poster="about_github/days/days-poster.jpg" autoplay muted loop playsinline aria-label="the sea and the city under a cloudy sky"></video>
 <a id="back" href="./">back</a>
+
+<div id="t1" class="abs say">Today was a really good day<br>we stayed at the beach all day - dogs and me<br>there were these birds also<br>I don't know their names yet</div>
+<div id="t2" class="abs say">+ 15, and the wind was sweet and warm</div>
+
+<!-- where each one sits is the white outline on the sketch -->
+<img class="abs pic" src="about_github/days/p7.jpg" style="left:80.2vw; top:2.2vw;  width:10.2vw; height:5.8vw;  object-position:50% 55%" alt="a crane and snowy mountains over the stony beach">
+<img class="abs pic" src="about_github/days/p6.jpg" style="left:40.1vw; top:6.5vw;  width:22.8vw; height:13.1vw" alt="me on the beach with the two dogs, the sea and the clouds">
+<img class="abs pic" src="about_github/days/p2.jpg" style="left:70.2vw; top:17.1vw; width:22.8vw; height:12.4vw" alt="me and the red dog under the clouds">
+<img class="abs pic" src="about_github/days/p3.jpg" style="left:7.7vw;  top:28.9vw; width:11vw;   height:5.7vw;  object-position:50% 35%" alt="the black dog's nose close up">
+<video class="abs pic" src="about_github/days/v1.mp4" poster="about_github/days/v1-poster.jpg" style="left:34vw; top:24.6vw; width:4.8vw; height:10.8vw" autoplay muted loop playsinline aria-label="a video from the beach"></video>
+<img class="abs pic" src="about_github/days/p4.jpg" style="left:48.1vw; top:30.6vw; width:7.8vw;  height:5.4vw" alt="the red dog's nose from below against the sky">
+<video class="abs pic" src="about_github/days/v2.mp4" poster="about_github/days/v2-poster.jpg" style="left:81vw; top:31.2vw; width:9.1vw; height:16.2vw" autoplay muted loop playsinline aria-label="another video from the beach"></video>
+<img class="abs pic" src="about_github/days/p5.jpg" style="left:8.6vw;  top:41.7vw; width:10.8vw; height:7.4vw" alt="the black dog's nose and me behind it">
+<img class="abs pic" src="about_github/days/p1.jpg" style="left:57vw;   top:40.8vw; width:18.2vw; height:9.2vw;  object-position:50% 45%" alt="the black dog lying on the stones by my legs">
 <script>
 // back: to the page this came from, as it was left; opened on its own, to the main page
 function goBack() {
