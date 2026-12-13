@@ -5,6 +5,7 @@
      angel:  Angel Fire by AJaxx            (rw-designer.com/cursor-set/angel-fire)
      alien:  Alien Purple "Normal 2" + "Busy" (rw-designer.com/cursor-set/alien-purple)
      fidget: Rainbow fidget                 (rw-designer.com/cursor-set/spinning-fidgets, public domain)
+     glow:   Glow by NuLL                   (rw-designer.com/cursor-detail/148769, public domain): the teal ball and the days page
    file: strip of frames, frames: how many, ms: per frame, hx/hy: the hotspot at the shown size (32 px) */
 (function () {
   if (!matchMedia("(pointer: fine)").matches) return;   // phones and tablets keep their own
@@ -23,11 +24,13 @@
       link:   { file: "alien-click.png",  frames: 12, ms: 67,  hx: 3, hy: 3 },
       fidget: { file: "fidget.png",       frames: 18, ms: 20,  hx: 0, hy: 0 },
       circle: { file: "pinkwait.png",     frames: 15, ms: 117, hx: 0, hy: 0 },
+      glow:   { file: "glow.png",         frames: 7,  ms: 117, hx: 2, hy: 2 },
     },
   };
   // while the page is in one of these states, one cursor everywhere (the round videos: PinkWait,
   // rw-designer.com/cursor-set/pink-flowers, public domain)
-  const WHOLE = { alien: [["body.circles", "circle"]] }[me.dataset.set] || [];
+  // and the days page: Glow everywhere on it
+  const WHOLE = { alien: [["body.circles", "circle"], ["body.days", "glow"]] }[me.dataset.set] || [];
   const set = SETS[me.dataset.set] || SETS.angel;
   const KINDS = Object.fromEntries(Object.entries(set).filter(([k]) => k !== "still"));
 
