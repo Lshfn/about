@@ -33,6 +33,14 @@
     transition: opacity .8s ease, transform .8s cubic-bezier(.3, 1.4, .5, 1);
   }
   body.spiral:not(.story):not(.music) #figure #spiral { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  /* the green ball, third click: wings behind her (the gif is her left wing; the right one is it mirrored) */
+  #figure .wing {
+    position: absolute; top: -14.4%; height: 62.9%; width: auto; z-index: -1; pointer-events: none;
+    opacity: 0; transition: opacity .8s ease;
+  }
+  #figure #wing-l { left: -24.2%; }
+  #figure #wing-r { left: 54.3%; transform: scaleX(-1); }
+  body.wings:not(.story):not(.music) #figure .wing { opacity: 1; }
   /* the teal ball in the column: dates fly around her; a date opens its day */
   #dates { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
   #dates a {
@@ -274,6 +282,8 @@
     <source src="about_github/main.webm" type="video/webm">
   </video>
   <img id="spiral" src="about_github/spiral.gif" alt="" aria-hidden="true">
+  <img id="wing-l" class="wing" src="about_github/wings.gif" alt="" aria-hidden="true">
+  <img id="wing-r" class="wing" src="about_github/wings.gif" alt="" aria-hidden="true">
   <img id="story-img" src="about_github/court_kiss.jpg" alt="he carries me and we kiss by the door of the Kuibyshevsky District Court, St Petersburg">
   <span id="release">5th June 2026 Glikery was released</span>
   <div id="dates" aria-label="days"></div>
@@ -460,6 +470,7 @@ const figure = document.getElementById("figure");
   if (!safari) { v.querySelector('source[type*="hvc1"]').remove(); v.load(); v.play().catch(() => {}); }
 })();
 const balls = [...document.querySelectorAll(".ball")];
+let greenStep = -1;   // the green ball: -1 nothing yet, 0 spiral, 1 nothing, 2 wings, 3 nothing
 
 // every click only goes forward; going back is only the "back" word (or Esc)
 // clicking the figure: diagonal -> column. After that she does nothing.
@@ -479,10 +490,15 @@ balls.forEach(ball => {
       return;
     }
     if (!isGathered() || ball.classList.contains("open")) return;
-    // the green ball shows no words: the spiral appears around her instead (once; back takes it away)
-    if (ball.id === "s2") { body.classList.add("spiral"); return; }
-    // the teal ball shows no words either: the dates start flying around her (back takes them away)
-    if (ball.id === "s4") { showDates(); return; }
+    // the green ball shows no words: each click goes on to the next of spiral -> nothing -> wings -> nothing -> spiral ... (back takes them away)
+    if (ball.id === "s2") {
+      greenStep = (greenStep + 1) % 4;
+      body.classList.toggle("spiral", greenStep === 0);
+      body.classList.toggle("wings", greenStep === 2);
+      return;
+    }
+    // the teal ball shows no words either: the dates start flying around her; a second click takes them away (so does back)
+    if (ball.id === "s4") { body.classList.contains("dates") ? body.classList.remove("dates") : showDates(); return; }
     const d = label.offsetWidth + img.offsetWidth * .5;
     ball.style.setProperty("--roll", d + "px");
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
@@ -537,7 +553,7 @@ function enterStory() {
     b.style.setProperty("--turn", (dist / (Math.PI * d) * 360).toFixed(0) + "deg");
     b.classList.remove("open");
   });
-  body.classList.remove("spiral", "dates");
+  body.classList.remove("spiral", "wings", "dates"); greenStep = -1;
   body.classList.add("story", "gathered");
 }
 
@@ -623,7 +639,7 @@ function fly(now) {
 }
 function enterMusic() {
   balls.forEach(b => b.classList.remove("open"));
-  body.classList.remove("spiral", "dates");
+  body.classList.remove("spiral", "wings", "dates"); greenStep = -1;
   body.classList.add("music");
   playTrack();
   if (!flying) { flying = true; requestAnimationFrame(fly); }
@@ -781,8 +797,8 @@ function goBack() {
   if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
   else if (body.classList.contains("music")) leaveMusic();
-  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("dates")) {
-    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "dates");
+  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("wings") || body.classList.contains("dates")) {
+    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "wings", "dates"); greenStep = -1;
   }
   else body.classList.remove("gathered");
 }
