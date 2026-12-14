@@ -57,6 +57,24 @@
   }
   body.dates:not(.story):not(.music) #dates a { opacity: 1; pointer-events: auto; cursor: pointer; }
   #dates a:hover { color: #ff4fc0; font-size: 1.8vw; text-shadow: 0 0 .5vw rgba(255, 79, 192, .5); }
+  /* the pink ball in the column: 14 videos open around her like the petals of a flower (1 at the top, then clockwise) */
+  #flower { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+  #flower .petal {
+    position: absolute; left: 0; top: 0; width: 6.4vw; height: 11.4vw; margin: -5.7vw 0 0 -3.2vw;
+    transform: translate(0, 0) rotate(var(--a)) scale(.15); opacity: 0;
+    transition: transform 1.4s cubic-bezier(.3, 1.25, .5, 1), opacity .9s ease;
+    transition-delay: var(--delay);
+  }
+  #flower .petal video { width: 100%; height: 100%; display: block; object-fit: cover; background: #eee;
+                         transition: transform .5s ease; }
+  body.flower:not(.story):not(.music) #flower .petal {
+    transform: translate(var(--x), var(--y)) rotate(var(--a)) scale(1); opacity: 1; pointer-events: auto; cursor: pointer;
+  }
+  #flower .petal:hover { z-index: 1; }
+  #flower .petal:hover video { transform: scale(1.08); }
+  /* a clicked petal plays with sound and grows a little; only one at a time */
+  #flower .petal.sound { z-index: 2; cursor: default; }
+  #flower .petal.sound video { transform: scale(1.5); }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
 
@@ -294,6 +312,7 @@
   <img id="story-img" src="about_github/court_kiss.jpg" alt="he carries me and we kiss by the door of the Kuibyshevsky District Court, St Petersburg">
   <span id="release">5th June 2026 Glikery was released</span>
   <div id="dates" aria-label="days"></div>
+  <div id="flower" aria-label="videos"></div>
 </div>
 <a id="part" class="abs story-el page-el" href="#">this is my part of the story</a>
 
@@ -508,6 +527,8 @@ balls.forEach(ball => {
     }
     // the teal ball shows no words either: the dates start flying around her; a second click takes them away (so does back)
     if (ball.id === "s4") { body.classList.contains("dates") ? body.classList.remove("dates") : showDates(); return; }
+    // the pink ball shows no words: the flower of videos opens around her; a second click closes it (so does back)
+    if (ball.id === "s3") { body.classList.contains("flower") ? hideFlower() : showFlower(); return; }
     const d = label.offsetWidth + img.offsetWidth * .5;
     ball.style.setProperty("--roll", d + "px");
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
@@ -550,6 +571,43 @@ function showDates() {
 // a date opens its page in this tab
 datesBox.addEventListener("click", e => e.stopPropagation());
 
+/* ================= the pink ball: a flower of videos around her ================= */
+// petal 1 = about_github/flower/f1.mp4 at the top, the rest go clockwise
+const N_PETALS = 14, PETAL_R = 19;   // how far from her middle the petals sit, in vw
+const flowerBox = document.getElementById("flower");
+const petals = [...Array(N_PETALS)].map((_, i) => {
+  const deg = i / N_PETALS * 360, rad = deg * Math.PI / 180;
+  // each petal points out from her, but no video is ever upside down
+  const a = deg > 90 && deg < 270 ? deg - 180 : deg;
+  const p = document.createElement("div");
+  p.className = "petal";
+  p.style.cssText = `--x:${(Math.sin(rad) * PETAL_R).toFixed(2)}vw; --y:${(-Math.cos(rad) * PETAL_R).toFixed(2)}vw; --a:${a.toFixed(1)}deg; --delay:${(i * .07).toFixed(2)}s`;
+  p.innerHTML = `<video muted loop playsinline preload="none"></video>`;
+  const v = p.querySelector("video");
+  // click a petal: it plays with sound; clicking another one moves the sound there
+  p.addEventListener("click", e => {
+    e.stopPropagation();
+    if (p.classList.contains("sound")) return;
+    mutePetals();
+    p.classList.add("sound"); v.muted = false; v.play().catch(() => {});
+  });
+  flowerBox.appendChild(p);
+  return v;
+});
+function mutePetals() {
+  flowerBox.querySelectorAll(".petal.sound").forEach(p => { p.classList.remove("sound"); p.querySelector("video").muted = true; });
+}
+function showFlower() {
+  // the videos load only the first time the flower opens
+  petals.forEach((v, i) => { if (!v.src) v.src = `about_github/flower/f${i + 1}.mp4`; v.play().catch(() => {}); });
+  body.classList.add("flower");
+}
+function hideFlower() {
+  body.classList.remove("flower");
+  mutePetals();
+  petals.forEach(v => v.pause());
+}
+
 function enterStory() {
   if (body.classList.contains("music")) leaveMusic();
   balls.forEach(b => {
@@ -562,7 +620,7 @@ function enterStory() {
     b.style.setProperty("--turn", (dist / (Math.PI * d) * 360).toFixed(0) + "deg");
     b.classList.remove("open");
   });
-  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1;
+  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower();
   body.classList.add("story", "gathered");
 }
 
@@ -648,7 +706,7 @@ function fly(now) {
 }
 function enterMusic() {
   balls.forEach(b => b.classList.remove("open"));
-  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1;
+  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower();
   body.classList.add("music");
   playTrack();
   if (!flying) { flying = true; requestAnimationFrame(fly); }
@@ -806,8 +864,8 @@ function goBack() {
   if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
   else if (body.classList.contains("music")) leaveMusic();
-  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("wings") || body.classList.contains("dolphin") || body.classList.contains("dates")) {
-    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1;
+  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("wings") || body.classList.contains("dolphin") || body.classList.contains("dates") || body.classList.contains("flower")) {
+    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower();
   }
   else body.classList.remove("gathered");
 }
