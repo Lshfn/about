@@ -86,6 +86,18 @@
   #zoom { position: fixed; inset: 0; z-index: 12; background: rgba(255, 255, 255, 0); transition: background .8s ease; cursor: zoom-out; }
   #zoom.in { background: rgba(255, 255, 255, .92); }
   #zoom canvas { position: absolute; left: 50%; top: 50%; display: block; }
+  /* the yellow ball in the column: the page gets a tiled background of gifs; under the mouse a tile turns into the next gif,
+     and once every tile has turned, the mouse brings the one after that (1 -> 2 -> ... -> 6 -> 1) */
+  #tiles { position: absolute; left: 0; top: 0; z-index: 0; display: none; pointer-events: none;
+           grid-template-columns: repeat(var(--cols), var(--tw)); grid-auto-rows: var(--th); }
+  body.tiles:not(.story):not(.music):not(.circles) #tiles { display: grid; }
+  #tiles div { background: center / cover no-repeat; }
+  #tiles [data-g="0"] { background-image: url("about_github/tiles/g1.gif"); }
+  #tiles [data-g="1"] { background-image: url("about_github/tiles/g2.gif"); }
+  #tiles [data-g="2"] { background-image: url("about_github/tiles/g3.gif"); }
+  #tiles [data-g="3"] { background-image: url("about_github/tiles/g4.gif"); }
+  #tiles [data-g="4"] { background-image: url("about_github/tiles/g5.gif"); }
+  #tiles [data-g="5"] { background-image: url("about_github/tiles/g6.gif"); }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
 
@@ -316,6 +328,16 @@
     opacity: 0; transition: opacity .5s ease;
   }
   body.flower:not(.story):not(.music) .ball .flower-name { opacity: 1; transition: opacity 1s ease 1.6s; }
+  /* the yellow ball's words, over the gif tiles: Russian, English with the mouse on them */
+  .ball .animals {
+    position: absolute; left: calc(100% + .8vw); top: 50%; transform: translateY(-50%);
+    white-space: nowrap; pointer-events: none; padding: .3vw .5vw; background: #fff;
+    font: italic 1.25vw/1 "Libre Caslon Text", Georgia, serif; color: #e4252b;
+    opacity: 0; transition: opacity .5s ease;
+  }
+  body.tiles:not(.story):not(.music) .ball .animals { opacity: 1; pointer-events: auto; cursor: default; transition: opacity 1s ease .4s; }
+  .ball .animals .en, .ball .animals:hover .ru { display: none; }
+  .ball .animals:hover .en { display: inline; }
 
   /*        diagonal                       column (3.6vw apart)         story (by the texts)          */
   #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 6.4vw;   --i: 0; } /* purple  */
@@ -348,6 +370,7 @@
 </div>
 <a id="part" class="abs story-el page-el" href="#">this is my part of the story</a>
 
+<div id="tiles" aria-hidden="true"></div>
 <div id="orbits" aria-label="round videos"></div>
 <a id="back" href="#">back</a>
 
@@ -382,7 +405,7 @@
 <div id="s2" class="abs ball page-el" data-ink="#a8d93c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball" data-cursor="fidget"></div>
 <div id="s3" class="abs ball page-el" data-ink="#e862da"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball" data-cursor="eating"><span class="flower-name">five years in a flower</span></div>
 <div id="s4" class="abs ball page-el" data-ink="#3fd9cf"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball" data-cursor="glow"></div>
-<div id="s5" class="abs ball page-el" data-ink="#ecdf3c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_yellow.png" alt="yellow ball"></div>
+<div id="s5" class="abs ball page-el" data-ink="#ecdf3c"><img src="about_github/sphere_yellow.png" alt="yellow ball" data-cursor="kawaii"><span class="animals"><span class="ru" lang="ru">мои любимые зверята - Мишель, Руруми, Сырник и Черника</span><span class="en" lang="en">my favourite little animals: Mishel, Rurumi, Syrnyk and Chernika</span></span></div>
 <div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
@@ -560,6 +583,8 @@ balls.forEach(ball => {
     // the teal ball shows no words either: the dates start flying around her; a second click takes them away (so does back)
     if (ball.id === "s4") { body.classList.contains("dates") ? body.classList.remove("dates") : showDates(); return; }
     // the pink ball shows no words: the flower of videos opens around her; a second click closes it (so does back)
+    // the yellow ball shows no words: the gif tiles come in as the background; a second click takes them away (so does back)
+    if (ball.id === "s5") { body.classList.contains("tiles") ? hideTiles() : showTiles(); return; }
     if (ball.id === "s3") { body.classList.contains("flower") ? hideFlower() : showFlower(); return; }
     const d = label.offsetWidth + img.offsetWidth * .5;
     ball.style.setProperty("--roll", d + "px");
@@ -567,7 +592,7 @@ balls.forEach(ball => {
     ball.classList.add("open");
   });
   // click a label: the photo and the texts come in, the balls roll over to the texts
-  label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); label.dataset.opens === "music" ? enterMusic() : enterStory(); });
+  if (label) label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); label.dataset.opens === "music" ? enterMusic() : enterStory(); });
 });
 
 const vwToPx = v => parseFloat(v) * innerWidth / 100;
@@ -602,6 +627,57 @@ function showDates() {
 }
 // a date opens its page in this tab
 datesBox.addEventListener("click", e => e.stopPropagation());
+
+/* ================= the yellow ball: a tiled background of gifs that turn under the mouse ================= */
+const N_GIFS = 6, TILE_COLS = 7;   // about_github/tiles/g1.gif .. g6.gif; tiles across the window (each 3:4)
+const tilesBox = document.getElementById("tiles");
+let tileEls = [], tileG = [], tileLevel = 0, tileTurned = 0, tileW = 0, tileH = 0, tileRows = 0, tileLast = null;
+function buildTiles() {
+  tileW = document.documentElement.clientWidth / TILE_COLS; tileH = tileW * 4 / 3;
+  tileRows = Math.ceil(Math.max(document.documentElement.scrollHeight, innerHeight) / tileH);
+  tilesBox.style.cssText = `--cols:${TILE_COLS}; --tw:${tileW}px; --th:${tileH}px`;
+  tilesBox.innerHTML = "";
+  tileEls = []; tileG = [];
+  for (let k = 0; k < TILE_COLS * tileRows; k++) {
+    const d = document.createElement("div");
+    d.dataset.g = tileLevel; tilesBox.appendChild(d);
+    tileEls.push(d); tileG.push(tileLevel);
+  }
+  tileTurned = 0;
+}
+function turnTileAt(x, y) {
+  const c = Math.floor(x / tileW), r = Math.floor(y / tileH);
+  if (c < 0 || c >= TILE_COLS || r < 0 || r >= tileRows) return;
+  const k = r * TILE_COLS + c, next = (tileLevel + 1) % N_GIFS;
+  if (tileG[k] === next) return;
+  tileG[k] = next; tileEls[k].dataset.g = next;
+  // every tile has turned: the next gif is now the background, and the mouse brings the one after it
+  if (++tileTurned === tileEls.length) { tileLevel = next; tileTurned = 0; }
+}
+addEventListener("pointermove", e => {
+  if (!body.classList.contains("tiles") || isStory() || body.classList.contains("music") || body.classList.contains("circles")) { tileLast = null; return; }
+  const x = e.pageX, y = e.pageY;
+  // a quick move jumps over tiles: turn every tile along the way
+  if (tileLast) {
+    const steps = Math.ceil(Math.hypot(x - tileLast[0], y - tileLast[1]) / (tileW / 3));
+    for (let s = 1; s < steps; s++) turnTileAt(tileLast[0] + (x - tileLast[0]) * s / steps, tileLast[1] + (y - tileLast[1]) * s / steps);
+  }
+  turnTileAt(x, y);
+  tileLast = [x, y];
+}, { passive: true });
+document.addEventListener("mouseleave", () => tileLast = null);
+let tilesPreloaded = false;
+function showTiles() {
+  if (!tilesPreloaded) { for (let i = 1; i <= N_GIFS; i++) new Image().src = `about_github/tiles/g${i}.gif`; tilesPreloaded = true; }
+  tileLevel = 0; tileLast = null;
+  body.classList.add("tiles");
+  buildTiles();
+}
+function hideTiles() {
+  body.classList.remove("tiles");
+  tilesBox.innerHTML = ""; tileEls = []; tileG = [];
+}
+addEventListener("resize", () => { if (body.classList.contains("tiles")) buildTiles(); });
 
 /* ================= the pink ball: a flower of videos around her ================= */
 // petal 1 = about_github/flower/f1.mp4 at the top, the rest go clockwise
@@ -734,7 +810,7 @@ function enterStory() {
     b.style.setProperty("--turn", (dist / (Math.PI * d) * 360).toFixed(0) + "deg");
     b.classList.remove("open");
   });
-  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower();
+  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower(); hideTiles();
   body.classList.add("story", "gathered");
 }
 
@@ -820,7 +896,7 @@ function fly(now) {
 }
 function enterMusic() {
   balls.forEach(b => b.classList.remove("open"));
-  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower();
+  body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower(); hideTiles();
   body.classList.add("music");
   playTrack();
   if (!flying) { flying = true; requestAnimationFrame(fly); }
@@ -979,8 +1055,8 @@ function goBack() {
   else if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
   else if (body.classList.contains("music")) leaveMusic();
-  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("wings") || body.classList.contains("dolphin") || body.classList.contains("dates") || body.classList.contains("flower")) {
-    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower();
+  else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("wings") || body.classList.contains("dolphin") || body.classList.contains("dates") || body.classList.contains("flower") || body.classList.contains("tiles")) {
+    balls.forEach(b => b.classList.remove("open")); body.classList.remove("spiral", "wings", "dolphin", "dates"); greenStep = -1; hideFlower(); hideTiles();
   }
   else body.classList.remove("gathered");
 }

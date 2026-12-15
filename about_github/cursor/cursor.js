@@ -8,6 +8,7 @@
      glow:   Glow by NuLL                   (rw-designer.com/cursor-detail/148769, public domain): the teal ball and the days page
      butterfly: Fractal Butterfly normal select by adrenochromedream (rw-designer.com/cursor-detail/103958, public domain): the blue ball and the music
      eating: Im Eating by Wintermoron (rw-designer.com/cursor-detail/90237, public domain): the pink ball and the flower of videos
+     kawaii: Tumblr_m98zxj9YihiZ1qid2nw540 by Kawaii Cursors (rw-designer.com/cursor-detail/182417, CC BY-NC): the yellow ball and the gif tiles
    file: strip of frames, frames: how many, ms: per frame, hx/hy: the hotspot at the shown size (32 px) */
 (function () {
   if (!matchMedia("(pointer: fine)").matches) return;   // phones and tablets keep their own
@@ -29,12 +30,13 @@
       glow:   { file: "glow.png",         frames: 7,  ms: 117, hx: 2, hy: 2 },
       butterfly: { file: "butterfly.png", frames: 148, ms: 33, hx: 0, hy: 0 },
       eating: { file: "eating.png",       frames: 2,   ms: 833, hx: 0, hy: 0 },
+      kawaii: { file: "kawaii.png",       frames: 2,   ms: 67,  hx: 0, hy: 0 },
     },
   };
   // while the page is in one of these states, one cursor everywhere (the round videos: PinkWait,
   // rw-designer.com/cursor-set/pink-flowers, public domain)
-  // the days page: Glow everywhere on it; the music: the butterfly everywhere in it; the flower: the caterpillar on the leaf
-  const WHOLE = { alien: [["body.circles", "circle"], ["body.days", "glow"], ["body.music", "butterfly"], ["body.flower", "eating"]] }[me.dataset.set] || [];
+  // the days page: Glow everywhere on it; the music: the butterfly everywhere in it; the flower: the caterpillar on the leaf; the gif tiles: the pink heart
+  const WHOLE = { alien: [["body.circles", "circle"], ["body.days", "glow"], ["body.music", "butterfly"], ["body.flower", "eating"], ["body.tiles", "kawaii"]] }[me.dataset.set] || [];
   const set = SETS[me.dataset.set] || SETS.angel;
   const KINDS = Object.fromEntries(Object.entries(set).filter(([k]) => k !== "still"));
 
