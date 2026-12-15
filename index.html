@@ -75,6 +75,12 @@
   /* a clicked petal plays with sound and grows a little; only one at a time */
   #flower .petal.sound { z-index: 2; cursor: default; }
   #flower .petal.sound video { transform: scale(1.5); }
+  /* a click on a petal takes a picture of that moment; the picture falls away from the flower like a petal and stays there */
+  #flower .fallen {
+    position: absolute; left: 0; top: 0; width: 6.4vw; height: 11.4vw; margin: -5.7vw 0 0 -3.2vw;
+    display: block; pointer-events: none; z-index: -1;
+    transition: opacity .8s ease;
+  }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
 
@@ -600,6 +606,7 @@ const petals = [...Array(N_PETALS)].map((_, i) => {
   // click a petal: it plays with sound; clicking another one moves the sound there
   p.addEventListener("click", e => {
     e.stopPropagation();
+    dropPicture(i, v);
     if (p.classList.contains("sound")) return;
     mutePetals();
     p.classList.add("sound"); v.muted = false; v.play().catch(() => {});
@@ -607,6 +614,39 @@ const petals = [...Array(N_PETALS)].map((_, i) => {
   flowerBox.appendChild(p);
   return v;
 });
+// a picture of the video at the moment of the click falls off the flower: out from her, swaying down like a petal
+function dropPicture(i, v) {
+  if (!v.videoWidth) return;
+  const c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.className = "fallen";
+  flowerBox.appendChild(c);
+  const deg = i / N_PETALS * 360, rad = deg * Math.PI / 180;
+  const a0 = deg > 90 && deg < 270 ? deg - 180 : deg;
+  const x0 = Math.sin(rad) * PETAL_R, y0 = -Math.cos(rad) * PETAL_R;
+  // where it comes to rest: further out from her and a little lower, a bit different every time
+  const out = 12 + Math.random() * 6, drop = 3 + Math.random() * 5;
+  let x1 = x0 + Math.sin(rad) * out + (Math.random() - .5) * 3, y1 = y0 - Math.cos(rad) * out + drop;
+  // from the top petals there is no room above (the page ends there): they fall down beside the flower instead,
+  // on the right past the column of balls
+  if (y1 < -16) {
+    const s = Math.abs(Math.sin(rad)) < .2 ? (Math.random() < .5 ? -1 : 1) : Math.sign(Math.sin(rad));
+    x1 = s > 0 ? 34 + Math.random() * 4 : -(27 + Math.random() * 5);
+    y1 = -16 + Math.random() * 12;
+  }
+  const turn = (Math.random() < .5 ? -1 : 1) * (40 + Math.random() * 80), side = (Math.random() < .5 ? -1 : 1) * 2.5;
+  const at = (k, sway, r, sc) => ({
+    transform: `translate(${(x0 + (x1 - x0) * k + sway).toFixed(2)}vw, ${(y0 + (y1 - y0) * k * k).toFixed(2)}vw) rotate(${(a0 + r).toFixed(1)}deg) scale(${sc})`
+  });
+  if (reduce) { c.style.transform = at(1, 0, turn, .55).transform; return; }
+  c.animate([
+    at(0,     0,          0,           1),
+    at(.3,    side,       turn * .35,  .85),
+    at(.6,   -side * .7,  turn * .7,   .7),
+    at(1,     0,          turn,        .55),
+  ], { duration: 2600, easing: "ease-in-out", fill: "forwards" });
+}
 function mutePetals() {
   flowerBox.querySelectorAll(".petal.sound").forEach(p => { p.classList.remove("sound"); p.querySelector("video").muted = true; });
 }
@@ -625,6 +665,8 @@ function hideFlower() {
   }
   body.classList.remove("flower");
   mutePetals();
+  // the fallen pictures go with the flower
+  flowerBox.querySelectorAll(".fallen").forEach(c => { c.style.opacity = 0; setTimeout(() => c.remove(), 900); });
   petals.forEach(v => v.pause());
 }
 
