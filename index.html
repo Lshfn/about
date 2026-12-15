@@ -328,11 +328,12 @@
     opacity: 0; transition: opacity .5s ease;
   }
   body.flower:not(.story):not(.music) .ball .flower-name { opacity: 1; transition: opacity 1s ease 1.6s; }
-  /* the yellow ball's words, over the gif tiles: Russian, English with the mouse on them */
+  /* the yellow ball's words, over the gif tiles, in two lines: Russian, English with the mouse on them.
+     Violet on yellow, the colours of wedding.html (its --violet and the yellow of its gradient layer) */
   .ball .animals {
     position: absolute; left: calc(100% + .8vw); top: 50%; transform: translateY(-50%);
-    white-space: nowrap; pointer-events: none; padding: .3vw .5vw; background: #fff;
-    font: italic 1.25vw/1 "Libre Caslon Text", Georgia, serif; color: #e4252b;
+    white-space: nowrap; pointer-events: none; padding: .4vw .6vw; background: #c2b35c;
+    font: italic 1.25vw/1.3 "Libre Caslon Text", Georgia, serif; color: #8562c8;
     opacity: 0; transition: opacity .5s ease;
   }
   body.tiles:not(.story):not(.music) .ball .animals { opacity: 1; pointer-events: auto; cursor: default; transition: opacity 1s ease .4s; }
@@ -405,7 +406,7 @@
 <div id="s2" class="abs ball page-el" data-ink="#a8d93c"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_green.png" alt="green ball" data-cursor="fidget"></div>
 <div id="s3" class="abs ball page-el" data-ink="#e862da"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_magenta.png" alt="magenta ball" data-cursor="eating"><span class="flower-name">five years in a flower</span></div>
 <div id="s4" class="abs ball page-el" data-ink="#3fd9cf"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_teal.png" alt="teal ball" data-cursor="glow"></div>
-<div id="s5" class="abs ball page-el" data-ink="#ecdf3c"><img src="about_github/sphere_yellow.png" alt="yellow ball" data-cursor="kawaii"><span class="animals"><span class="ru" lang="ru">мои любимые зверята - Мишель, Руруми, Сырник и Черника</span><span class="en" lang="en">my favourite little animals: Mishel, Rurumi, Syrnyk and Chernika</span></span></div>
+<div id="s5" class="abs ball page-el" data-ink="#ecdf3c"><img src="about_github/sphere_yellow.png" alt="yellow ball" data-cursor="kawaii"><span class="animals"><span class="ru" lang="ru">мои любимые зверята -<br>Мишель, Руруми, Сырник и Черника</span><span class="en" lang="en">my favourite little animals:<br>Michelle, Rurumi, Syrnik and Chernika</span></span></div>
 <div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
