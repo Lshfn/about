@@ -630,12 +630,13 @@ function showDates() {
 datesBox.addEventListener("click", e => e.stopPropagation());
 
 /* ================= the yellow ball: a tiled background of gifs that turn under the mouse ================= */
-const N_GIFS = 6, TILE_COLS = 7;   // about_github/tiles/g1.gif .. g6.gif; tiles across the window (each 3:4)
+const N_GIFS = 6, TILE_COLS = 7, TILE_ROWS = 3;   // about_github/tiles/g1.gif .. g6.gif; 7 tiles across, 3 rows down the whole page
 const tilesBox = document.getElementById("tiles");
 let tileEls = [], tileG = [], tileLevel = 0, tileTurned = 0, tileW = 0, tileH = 0, tileRows = 0, tileLast = null;
 function buildTiles() {
-  tileW = document.documentElement.clientWidth / TILE_COLS; tileH = tileW * 4 / 3;
-  tileRows = Math.ceil(Math.max(document.documentElement.scrollHeight, innerHeight) / tileH);
+  tilesBox.innerHTML = "";   // measure the page without the old tiles in it
+  tileW = document.documentElement.clientWidth / TILE_COLS;
+  tileRows = TILE_ROWS; tileH = Math.max(document.documentElement.scrollHeight, innerHeight) / TILE_ROWS;
   tilesBox.style.cssText = `--cols:${TILE_COLS}; --tw:${tileW}px; --th:${tileH}px`;
   tilesBox.innerHTML = "";
   tileEls = []; tileG = [];
