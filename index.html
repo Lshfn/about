@@ -81,6 +81,11 @@
     display: block; pointer-events: none; z-index: -1;
     transition: opacity .8s ease;
   }
+  /* once it has landed, a click zooms it up to the page; a click anywhere then puts it back */
+  body.flower #flower .fallen.landed { pointer-events: auto; cursor: zoom-in; }
+  #zoom { position: fixed; inset: 0; z-index: 12; background: rgba(255, 255, 255, 0); transition: background .8s ease; cursor: zoom-out; }
+  #zoom.in { background: rgba(255, 255, 255, .92); }
+  #zoom canvas { position: absolute; left: 50%; top: 50%; display: block; }
   body.story #figure #main-video { display: none; }
   body.story #figure #story-img { display: block; }
 
@@ -629,6 +634,7 @@ function dropPicture(i, v) {
   c.width = v.videoWidth; c.height = v.videoHeight;
   c.getContext("2d").drawImage(v, 0, 0);
   c.className = "fallen";
+  c.addEventListener("click", e => { e.stopPropagation(); zoomPicture(c); });
   flowerBox.appendChild(c);
   const deg = i / N_PETALS * 360, rad = deg * Math.PI / 180;
   const a0 = deg > 90 && deg < 270 ? deg - 180 : deg;
@@ -647,13 +653,50 @@ function dropPicture(i, v) {
   const at = (k, sway, r, sc) => ({
     transform: `translate(${(x0 + (x1 - x0) * k + sway).toFixed(2)}vw, ${(y0 + (y1 - y0) * k * k).toFixed(2)}vw) rotate(${(a0 + r).toFixed(1)}deg) scale(${sc})`
   });
-  if (reduce) { c.style.transform = at(1, 0, turn, .55).transform; return; }
+  c.dataset.rot = a0 + turn;
+  if (reduce) { c.style.transform = at(1, 0, turn, .55).transform; c.classList.add("landed"); return; }
   c.animate([
     at(0,     0,          0,           1),
     at(.3,    side,       turn * .35,  .85),
     at(.6,   -side * .7,  turn * .7,   .7),
     at(1,     0,          turn,        .55),
-  ], { duration: 2600, easing: "ease-in-out", fill: "forwards" });
+  ], { duration: 2600, easing: "ease-in-out", fill: "forwards" }).onfinish = () => c.classList.add("landed");
+}
+
+// zoom: the fallen picture grows from where it lies to fill the page, upright; a click (or back / Esc) puts it back
+let zoomed = null;
+function zoomFrom(c) {
+  // from the big picture in the middle of the window to the small one lying by the flower
+  const r = c.getBoundingClientRect(), H = parseFloat(zoomed.big.style.height);
+  return `translate(${(r.left + r.width / 2 - innerWidth / 2).toFixed(1)}px, ${(r.top + r.height / 2 - innerHeight / 2).toFixed(1)}px) ` +
+         `rotate(${c.dataset.rot}deg) scale(${(c.offsetHeight * .55 / H).toFixed(4)})`;
+}
+function zoomPicture(c) {
+  if (zoomed) return;
+  const z = document.createElement("div"), big = document.createElement("canvas");
+  z.id = "zoom";
+  big.width = c.width; big.height = c.height; big.getContext("2d").drawImage(c, 0, 0);
+  let H = innerHeight * .9, W = H * c.width / c.height;
+  if (W > innerWidth * .9) { W = innerWidth * .9; H = W * c.height / c.width; }
+  big.style.cssText = `width:${W}px; height:${H}px; margin:${-H / 2}px 0 0 ${-W / 2}px`;
+  z.appendChild(big); document.body.appendChild(z);
+  zoomed = { c, z, big };
+  c.style.visibility = "hidden";
+  big.animate([{ transform: zoomFrom(c) }, { transform: "none" }],
+              { duration: reduce ? 0 : 900, easing: "cubic-bezier(.3, 1, .4, 1)", fill: "forwards" });
+  requestAnimationFrame(() => z.classList.add("in"));
+  z.addEventListener("click", e => { e.stopPropagation(); unzoom(); });
+}
+function unzoom(now) {
+  if (!zoomed) return;
+  const { c, z, big } = zoomed;
+  const done = () => { c.style.visibility = ""; z.remove(); };
+  if (now) { zoomed = null; done(); return; }
+  const from = zoomFrom(c);
+  zoomed = null;
+  z.classList.remove("in");
+  big.animate([{ transform: "none" }, { transform: from }],
+              { duration: reduce ? 0 : 800, easing: "ease-in-out", fill: "forwards" }).onfinish = done;
 }
 function mutePetals() {
   flowerBox.querySelectorAll(".petal.sound").forEach(p => { p.classList.remove("sound"); p.querySelector("video").muted = true; });
@@ -671,6 +714,7 @@ function hideFlower() {
     body.classList.add("unflowering");
     clearTimeout(unflowerTimer); unflowerTimer = setTimeout(() => body.classList.remove("unflowering"), 2500);
   }
+  unzoom(true);
   body.classList.remove("flower");
   mutePetals();
   // the fallen pictures go with the flower
@@ -931,7 +975,8 @@ function openWedding() { window.open("wedding.html", "_blank"); }
 /* ================= back: one step back from wherever you are =================
    round videos -> story -> column (labels open) -> column -> diagonal; music -> column */
 function goBack() {
-  if (body.classList.contains("circles")) hideCircles();
+  if (zoomed) unzoom();   // a zoomed picture goes back down first
+  else if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
   else if (body.classList.contains("music")) leaveMusic();
   else if (balls.some(b => b.classList.contains("open")) || body.classList.contains("spiral") || body.classList.contains("wings") || body.classList.contains("dolphin") || body.classList.contains("dates") || body.classList.contains("flower")) {
