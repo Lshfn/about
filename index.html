@@ -23,17 +23,17 @@
   #words { left: 4vw; top: 1vw; width: 90vw; height: 30vw; z-index: 1; pointer-events: none; }
 
   #figure { left: 48.5vw; top: 15.25vw; height: 22vw; transform: translateX(-50%); z-index: 2; cursor: pointer; }
-  body.gathered #figure { cursor: default; }   /* only the first click on her does something */
+  body.gathered #figure { cursor: default; }   
   #figure video, #figure img { height: 100%; width: auto; display: block; }
   #figure #story-img { display: none; }
-  /* the green ball in the column: a spinning spiral around her instead of words */
+  
   #figure #spiral {
     position: absolute; left: calc(50% + .85vw); top: 14.85vw; width: 11.4vw; height: auto;
     transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none;
     transition: opacity .8s ease, transform .8s cubic-bezier(.3, 1.4, .5, 1);
   }
   body.spiral:not(.story):not(.music) #figure #spiral { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  /* the green ball, third click: wings behind her (the gif is her left wing; the right one is it mirrored) */
+  
   #figure .wing {
     position: absolute; top: -14.4%; height: 62.9%; width: auto; z-index: -1; pointer-events: none;
     opacity: 0; transition: opacity .8s ease;
@@ -41,13 +41,13 @@
   #figure #wing-l { left: -24.2%; }
   #figure #wing-r { left: 54.3%; transform: scaleX(-1); }
   body.wings:not(.story):not(.music) #figure .wing { opacity: 1; }
-  /* the green ball, fifth click: a dolphin leaping above her head */
+  
   #figure #dolphin {
     position: absolute; left: 19.3%; top: -6.3%; width: 45%; height: auto; pointer-events: none;
     image-rendering: pixelated; opacity: 0; transition: opacity .8s ease;
   }
   body.dolphin:not(.story):not(.music) #figure #dolphin { opacity: 1; }
-  /* the teal ball in the column: dates fly around her; a date opens its day */
+  
   #dates { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
   #dates a {
     position: absolute; left: 0; top: 0; white-space: nowrap; text-decoration: none;
@@ -57,7 +57,7 @@
   }
   body.dates:not(.story):not(.music) #dates a { opacity: 1; pointer-events: auto; cursor: pointer; }
   #dates a:hover { color: #ff4fc0; font-size: 1.8vw; text-shadow: 0 0 .5vw rgba(255, 79, 192, .5); }
-  /* the pink ball in the column: 14 videos open around her like the petals of a flower (1 at the top, then clockwise) */
+  
   #flower { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
   #flower .petal {
     position: absolute; left: 0; top: 0; width: 6.4vw; height: 11.4vw; margin: -5.7vw 0 0 -3.2vw;
@@ -72,22 +72,21 @@
   }
   #flower .petal:hover { z-index: 1; }
   #flower .petal:hover video { transform: scale(1.08); }
-  /* a clicked petal plays with sound and grows a little; only one at a time */
+  
   #flower .petal.sound { z-index: 2; cursor: default; }
   #flower .petal.sound video { transform: scale(1.5); }
-  /* a click on a petal takes a picture of that moment; the picture falls away from the flower like a petal and stays there */
+  
   #flower .fallen {
     position: absolute; left: 0; top: 0; width: 6.4vw; height: 11.4vw; margin: -5.7vw 0 0 -3.2vw;
     display: block; pointer-events: none; z-index: -1;
     transition: opacity .8s ease;
   }
-  /* once it has landed, a click zooms it up to the page; a click anywhere then puts it back */
+  
   body.flower #flower .fallen.landed { pointer-events: auto; cursor: zoom-in; }
   #zoom { position: fixed; inset: 0; z-index: 12; background: rgba(255, 255, 255, 0); transition: background .8s ease; cursor: zoom-out; }
   #zoom.in { background: rgba(255, 255, 255, .92); }
   #zoom canvas { position: absolute; left: 50%; top: 50%; display: block; }
-  /* the yellow ball in the column: the page gets a tiled background of gifs; under the mouse a tile turns into the next gif,
-     and once every tile has turned, the mouse brings the one after that (1 -> 2 -> ... -> 6 -> 1) */
+  
   #tiles { position: absolute; left: 0; top: 0; z-index: 0; display: none; pointer-events: none;
            grid-template-columns: repeat(var(--cols), var(--tw)); grid-auto-rows: var(--th); }
   body.tiles:not(.story):not(.music):not(.circles) #tiles { display: grid; }
@@ -102,7 +101,7 @@
   body.story #figure #story-img { display: block; }
 
   #release {
-    position: absolute; left: 50%; bottom: calc(100% + .4vw); transform: translateX(-50%);   /* just above the photo */
+    position: absolute; left: 50%; bottom: calc(100% + .4vw); transform: translateX(-50%);   
     width: max-content; max-width: 15.5vw; text-align: center;
     color: #ff1ad9; font: italic .8vw/1.25 "Accent", Georgia, serif;
     opacity: 0; pointer-events: none; transition: opacity .4s;
@@ -147,7 +146,7 @@
 
   .ring:has(.orb.sound) { z-index: 2; }
   .orb.sound { z-index: 3; }
-  /* the circle under the mouse (and its comment) sits above its neighbours */
+  
   .ring:has(.orb:hover) { z-index: 3; }
   .orb:hover { z-index: 4; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -161,7 +160,7 @@
   body.orbits-in .orb:hover video { transform: scale(1.1); transition-delay: 0s; }
 
   body.orbits-in .orb.sound video, body.orbits-in .orb.sound:hover video { transform: scale(2); transition-delay: 0s; cursor: default; }
-  /* comments sit next to their circle; Russian ones turn into English on hover */
+  
   .orb .comment {
     --k: 1; --gap: calc(var(--d) * var(--k) / 2 + .6vw);
     position: absolute; left: 50%; top: 50%; width: max-content; max-width: 6.8vw;
@@ -186,7 +185,7 @@
     padding: .1vw .4vw; background: #000; color: #fff; font: 1vw/1.2 Georgia, serif;
   }
 
-  /* the one way back: a step back each click (also Esc) */
+  
   #back {
     position: fixed; left: 2vw; top: 1.5vw; z-index: 11; display: none;
     font: italic 1.5vw/1 "Accent", Georgia, serif; color: var(--purple); text-decoration: none;
@@ -195,12 +194,12 @@
   #back:hover { color: #ff4fc0; }
 
 
-  /* ---------- the music (blue ball -> "things I listen to ..."): playlist top left, comments on the right ---------- */
+  
   .music-el { opacity: 0; pointer-events: none; transition: opacity 1s ease; }
   body.music .music-el { opacity: 1; pointer-events: auto; transition-delay: .3s; }
-  /* the tiger collage behind her, a little to the right, as in the screenshot */
+  
   #tiger { left: 38.9vw; top: 15.5vw; width: 27.8vw; height: auto; z-index: 1; pointer-events: none; }
-  /* gems that fly around the window while the music is open; they never catch clicks */
+  
   .flyer { position: fixed; left: 0; top: 0; width: 40px; height: 40px; object-fit: contain; z-index: 6; pointer-events: none;
            opacity: 0; transition: opacity 1s ease; will-change: transform; }
   body.music .flyer { opacity: 1; }
@@ -215,14 +214,14 @@
   #tracks .track { text-align: left; }
   #tracks .track { display: block; margin: 0 0 .25vw; color: inherit; text-decoration: none; cursor: pointer; }
   #tracks .track.playing { color: #ff1ad9; }
-  /* my comment is in Russian; with the mouse on it, in English */
+  
   #tracks .note { display: block; }
   #tracks .note .en, #tracks .note:hover .ru { display: none; }
   #tracks .note:hover .en { display: inline; }
-  /* song names: pink and a little bigger on hover, like the other accent words */
+  
   #tracks a.track:hover, #tracks a.track.playing:hover { color: #ff4fc0; font-size: 1.1em; }
 
-  /* ---------- the story (appears after clicking a label) ---------- */
+  
   .story-el { opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
   body.story .story-el { opacity: 1; pointer-events: auto; transition-delay: .6s; }
 
@@ -241,12 +240,12 @@
   #story-text li::before { content: "• "; }
   #story-text a { color: inherit; text-decoration: none; }
 
-  /* the purple ball in the story: the page turns purple and the purple text turns black; a second click turns it white again */
+  
   html, body { transition: background-color .8s ease; }
   html.purple, html.purple body { background: var(--purple); }
   html.purple #story-text, html.purple #part, html.purple #back { color: #000; transition: color .8s ease; }
   .hl { font-family: "Accent", Georgia, serif; font-style: italic; font-size: 1em; line-height: inherit; }
-  /* the accent words: on hover they turn pink and grow a little */
+  
   .hl { transition: font-size .35s ease, color .35s ease; }
   .hl:hover, #links a.hl:hover, #story-text a.hl:hover { color: #ff4fc0; font-size: 1.1em; }
 
@@ -263,8 +262,7 @@
   #links li::before { content: "• "; }
   #links a { color: inherit; text-decoration: none; }
 
-  /* ---------- the balls ----------
-     diagonal -> (click the figure) column around her -> (click a label) they roll to the texts */
+  
   .ball {
     width: 2.5vw; height: 2.5vw; z-index: 4;
     left: var(--x0); top: var(--y0);
@@ -272,7 +270,7 @@
     transition-delay: calc(var(--i) * .5s);
   }
   body.gathered .ball { left: var(--x1); top: var(--y1); }
-  /* the pink ball's flower: the column rolls off to the right of the petals, and back when it closes */
+  
   body.flower .ball { left: 75.5vw; }
   body.flower .ball, body.unflowering .ball {
     transition-duration: 1.8s; transition-timing-function: cubic-bezier(.25, .7, .3, 1);
@@ -290,18 +288,18 @@
     width: 100%; height: 100%; display: block; cursor: default;
     transition: transform 1.1s cubic-bezier(.3, .7, .25, 1);
   }
-  /* at first only she is clickable; the balls become clickable once they stand in the column */
+  
   body.gathered .ball img { cursor: pointer; }
-  /* clicking a ball in the column rolls it aside and uncovers its label */
+  
   .ball.open img { transform: translateX(var(--roll, 12vw)) rotate(var(--spin, 540deg)); }
-  /* rolling aside for the flower: 28.25vw on a 2.5vw ball is about 1295 degrees */
+  
   body.flower .ball img { transform: rotate(1295deg); }
   body.flower .ball.open img { transform: translateX(var(--roll, 12vw)) rotate(calc(1295deg + var(--spin, 540deg))); }
   body.flower .ball img, body.unflowering .ball img {
     transition-duration: 1.8s; transition-timing-function: cubic-bezier(.25, .7, .3, 1);
     transition-delay: calc(var(--i) * .08s);
   }
-  /* rolling to the texts: it turns as far as it travels */
+  
   body.story .ball img { transform: rotate(var(--turn, 0deg)); }
   body.story .ball img, body.returning .ball img {
     transition-duration: 2.6s; transition-timing-function: cubic-bezier(.25, .7, .3, 1);
@@ -317,10 +315,10 @@
     transition: opacity .5s ease .25s;
   }
   .ball.open .label { opacity: 1; pointer-events: auto; }
-  /* in the story the balls are buttons: purple turns the page purple, the others colour the links box */
+  
   body.story .ball img { cursor: pointer; }
   .ball .label:hover { text-decoration: underline; }
-  /* the flower's name: next to the pink ball once it has rolled aside */
+  
   .ball .flower-name {
     position: absolute; left: calc(100% + .8vw); top: 50%; transform: translateY(-50%);
     white-space: nowrap; pointer-events: none;
@@ -328,8 +326,7 @@
     opacity: 0; transition: opacity .5s ease;
   }
   body.flower:not(.story):not(.music) .ball .flower-name { opacity: 1; transition: opacity 1s ease 1.6s; }
-  /* the yellow ball's words, over the gif tiles, in two lines: Russian, English with the mouse on them.
-     Violet on yellow, the colours of wedding.html (its --violet and the yellow of its gradient layer) */
+  
   .ball .animals {
     position: absolute; left: calc(100% + .8vw); top: 50%; transform: translateY(-50%);
     white-space: nowrap; pointer-events: none; padding: .4vw .6vw; background: #c2b35c;
@@ -340,13 +337,13 @@
   .ball .animals .en, .ball .animals:hover .ru { display: none; }
   .ball .animals:hover .en { display: inline; }
 
-  /*        diagonal                       column (3.6vw apart)         story (by the texts)          */
-  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 6.4vw;   --i: 0; } /* purple  */
-  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 69.25vw; --y2: 4.55vw;    --i: 1; } /* blue    */
-  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 69.25vw; --y2: 8.3vw;    --i: 2; } /* green   */
-  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 94vw;    --y2: 33.35vw; --i: 3; } /* magenta */
-  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 90.4vw;  --y2: 33.35vw; --i: 4; } /* teal    */
-  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 86.8vw;  --y2: 33.35vw; --i: 5; } /* yellow  */
+  
+  #s6 { --x0: 57.75vw; --y0: 54.9vw;  --x1: 47.25vw; --y1: 3.9vw;  --x2: 4.25vw;  --y2: 6.4vw;   --i: 0; } 
+  #s1 { --x0: 29.85vw; --y0: 27vw;    --x1: 47.25vw; --y1: 7.5vw;  --x2: 69.25vw; --y2: 4.55vw;    --i: 1; } 
+  #s2 { --x0: 35.45vw; --y0: 32.55vw; --x1: 47.25vw; --y1: 11.1vw; --x2: 69.25vw; --y2: 8.3vw;    --i: 2; } 
+  #s3 { --x0: 41.05vw; --y0: 38.15vw; --x1: 47.25vw; --y1: 38.6vw; --x2: 94vw;    --y2: 33.35vw; --i: 3; } 
+  #s4 { --x0: 46.6vw;  --y0: 43.75vw; --x1: 47.25vw; --y1: 42.2vw; --x2: 90.4vw;  --y2: 33.35vw; --i: 4; } 
+  #s5 { --x0: 52.2vw;  --y0: 49.3vw;  --x1: 47.25vw; --y1: 45.8vw; --x2: 86.8vw;  --y2: 33.35vw; --i: 5; } 
 </style>
 <script src="about_github/cursor/cursor.js" data-set="alien" defer></script>
 </head>
@@ -410,14 +407,14 @@
 <div id="s6" class="abs ball page-el"><a class="label" href="#">me as a lay defender</a><img src="about_github/sphere_purple.png" alt="purple ball"></div>
 
 <script>
-/* ================= shared settings for the glossy liquid letters ================= */
+ 
 const FONT = '"Bastard"';
-// one cycle: glossy beads -> letters -> beads
+
 const GROW_MS = 2200, STAY_MS = 7000, FADE_MS = 2200, GAP_MS = 600;
-// the colours of the six balls (blue, green, magenta, teal, yellow, purple)
+
 const PALETTE  = [[52, 64, 178], [128, 162, 44], [176, 50, 166], [44, 164, 158], [172, 168, 42], [118, 70, 182]];
-const COLOR_MS = 3500;    // time to drift from one ball colour to the next
-// light comes from the top left, like the highlights on the balls
+const COLOR_MS = 3500;
+
 const LIGHT = (() => { const v = [-.55, -.62, .56], n = Math.hypot(...v); return v.map(x => x / n); })();
 const HALF  = (() => { const v = [LIGHT[0], LIGHT[1], LIGHT[2] + 1], n = Math.hypot(...v); return v.map(x => x / n); })();
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -431,9 +428,8 @@ function colorAt(ms) {
   return [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)];
 }
 
-/* One block of liquid text on a canvas.
-   wVw/hVw: the canvas size in vw (as in the CSS). size: letter size in vw (or "fit" to fill the width).
-   cx/top: centre and top of the text inside the canvas, in vw. visible(): whether it should be showing. */
+
+
 function Liquid(canvas, o) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const txt = document.createElement("canvas"), tctx = txt.getContext("2d");
@@ -472,7 +468,7 @@ function Liquid(canvas, o) {
 
   function render(ms) {
     const cyc = GROW_MS + STAY_MS + FADE_MS + GAP_MS, c = ms % cyc;
-    let life;   // 0 = only beads, 1 = full letters
+    let life;
     if (reduce) life = 1;
     else if (c < GROW_MS) life = smooth(0, GROW_MS, c);
     else if (c < GROW_MS + STAY_MS) life = 1;
@@ -482,12 +478,12 @@ function Liquid(canvas, o) {
     const wet = reduce ? 0 : .5 + .5 * Math.sin(ms / 1700);
 
     drawText(wet, ms);
-    // light blur = the letter shape (stays readable), heavy blur = the roundness for the 3D light
+
     fctx.clearRect(0, 0, W, H); fctx.filter = `blur(${(size * .05).toFixed(2)}px)`; fctx.drawImage(txt, 0, 0); fctx.filter = "none";
     hctx.clearRect(0, 0, W, H); hctx.filter = `blur(${(size * .09).toFixed(2)}px)`; hctx.drawImage(txt, 0, 0); hctx.filter = "none";
     const F = fctx.getImageData(0, 0, W, H).data, Hm = hctx.getImageData(0, 0, W, H).data, px = out.data;
 
-    const t = lerp(.92, .45, life);            // high threshold leaves only round beads
+    const t = lerp(.92, .45, life);
     const [r, g, b] = colorAt(ms);
     const fadeOut = smooth(0, .35, vis);
     const bump = 12, row = W * 4;
@@ -496,14 +492,14 @@ function Liquid(canvas, o) {
         const i = y * row + x * 4;
         const f = F[i + 3] / 255;
         if (f < t - .06 || x === 0 || y === 0 || x === W - 1 || y === H - 1) { px[i + 3] = 0; continue; }
-        // the blurred shape is a height map: its slope gives a surface normal
+
         const gx = (Hm[i + 7] - Hm[i - 1]) / 510, gy = (Hm[i + row + 3] - Hm[i - row + 3]) / 510;
         let nx = -gx * bump, ny = -gy * bump, nz = 1;
         const n = Math.hypot(nx, ny, nz); nx /= n; ny /= n; nz /= n;
         const diff = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
         const nh = Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]);
-        const spec = Math.pow(nh, 30) * 1.1 + Math.pow(nh, 8) * .1;   // hot spot + soft sheen
-        const rim = .2 + .8 * Math.pow(nz, 1.4);                     // dark edge, like the balls
+        const spec = Math.pow(nh, 30) * 1.1 + Math.pow(nh, 8) * .1;
+        const rim = .2 + .8 * Math.pow(nz, 1.4);
         const shade = (.3 + 1.1 * diff) * rim;
         px[i]     = Math.min(255, r * shade + 255 * spec);
         px[i + 1] = Math.min(255, g * shade + 255 * spec);
@@ -518,7 +514,7 @@ function Liquid(canvas, o) {
     step(now) {
       const dt = last === null ? 0 : now - last; last = now;
       const want = o.visible();
-      if (want && vis === 0) t0 = now;              // start a fresh cycle each time it appears
+      if (want && vis === 0) t0 = now;
       vis = reduce ? +want : Math.min(1, Math.max(0, vis + (want ? 1 : -1) * dt / 2000));
       if (vis === 0) { ctx.clearRect(0, 0, W, H); return; }
       render(Math.max(0, now - t0));
@@ -526,36 +522,36 @@ function Liquid(canvas, o) {
   };
 }
 
-/* ================= page states ================= */
+ 
 const body = document.body;
 const isStory = () => body.classList.contains("story");
 const isGathered = () => body.classList.contains("gathered");
 
 const liquids = [];
 document.fonts.load(`40px ${FONT}`).then(() => {
-  // the opening phrase: only while the balls are on the diagonal
+
   liquids.push(Liquid(document.getElementById("words"), {
     lines: ["Everything, Above All Else"], wVw: 90, hVw: 30, res: 900,
     size: 3.4, cx: 45, top: 10.5, visible: () => !isGathered() && !isStory(),
   }));
   requestAnimationFrame(function frame(now) {
-    if (!reduce) requestAnimationFrame(frame);   // schedule first, so one bad frame can't stop the loop
+    if (!reduce) requestAnimationFrame(frame);
     liquids.forEach(l => { try { l.step(now); } catch (e) { console.warn(e); } });
   });
 });
 
 const figure = document.getElementById("figure");
-// her video: Safari needs the HEVC copy for transparency; every other browser plays the WebM
+
 (() => {
   const v = document.getElementById("main-video");
   const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   if (!safari) { v.querySelector('source[type*="hvc1"]').remove(); v.load(); v.play().catch(() => {}); }
 })();
 const balls = [...document.querySelectorAll(".ball")];
-let greenStep = -1;   // the green ball: -1 nothing yet, 0 spiral, 1 nothing, 2 wings, 3 nothing, 4 dolphin, 5 nothing
+let greenStep = -1;
 
-// every click only goes forward; going back is only the "back" word (or Esc)
-// clicking the figure: diagonal -> column. After that she does nothing.
+
+
 figure.addEventListener("click", () => {
   if (isGathered() || isStory()) return;
   body.classList.add("gathered");
@@ -563,17 +559,17 @@ figure.addEventListener("click", () => {
 
 balls.forEach(ball => {
   const img = ball.querySelector("img"), label = ball.querySelector(".label");
-  // click a ball: it rolls aside and shows its label (a second click leaves it open)
+
   img.addEventListener("click", e => {
     e.stopPropagation();
     if (isStory()) {
-      if (ball.id === "s6") document.documentElement.classList.toggle("purple");   // purple: purple page + black text, click again for white
+      if (ball.id === "s6") document.documentElement.classList.toggle("purple");
       else document.getElementById("links").style.setProperty("--ink", ball.dataset.ink);
       return;
     }
     if (!isGathered() || ball.classList.contains("open")) return;
-    // the green ball shows no words: each click goes on to the next of
-    // spiral -> nothing -> wings -> nothing -> dolphin -> nothing -> spiral ... (back takes them away)
+
+
     if (ball.id === "s2") {
       greenStep = (greenStep + 1) % 6;
       body.classList.toggle("spiral", greenStep === 0);
@@ -581,10 +577,10 @@ balls.forEach(ball => {
       body.classList.toggle("dolphin", greenStep === 4);
       return;
     }
-    // the teal ball shows no words either: the dates start flying around her; a second click takes them away (so does back)
+
     if (ball.id === "s4") { body.classList.contains("dates") ? body.classList.remove("dates") : showDates(); return; }
-    // the pink ball shows no words: the flower of videos opens around her; a second click closes it (so does back)
-    // the yellow ball shows no words: the gif tiles come in as the background; a second click takes them away (so does back)
+
+
     if (ball.id === "s5") { body.classList.contains("tiles") ? hideTiles() : showTiles(); return; }
     if (ball.id === "s3") { body.classList.contains("flower") ? hideFlower() : showFlower(); return; }
     const d = label.offsetWidth + img.offsetWidth * .5;
@@ -592,14 +588,14 @@ balls.forEach(ball => {
     ball.style.setProperty("--spin", (d / (Math.PI * img.offsetWidth) * 360).toFixed(0) + "deg");
     ball.classList.add("open");
   });
-  // click a label: the photo and the texts come in, the balls roll over to the texts
+
   if (label) label.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); label.dataset.opens === "music" ? enterMusic() : enterStory(); });
 });
 
 const vwToPx = v => parseFloat(v) * innerWidth / 100;
 
-/* ================= the teal ball: dates flying around her ================= */
-// [the date as it shows, the page it opens] - add more days here
+ 
+
 const DATES = [
   ["13/12/26", "days.html"],
 ];
@@ -608,14 +604,14 @@ const dateEls = DATES.map(([label, href], i) => {
   const a = document.createElement("a");
   a.href = href; a.textContent = label;
   datesBox.appendChild(a);
-  // each date gets its own loop around her: its own speeds and starting point
+
   return { a, p: i * 2.4 + Math.random() * 6.28, q: Math.random() * 6.28,
            w1: .22 + Math.random() * .12, w2: .31 + Math.random() * .12 };
 });
 let datesFlying = false;
 function flyDates(now) {
   if (!body.classList.contains("dates")) { datesFlying = false; return; }
-  const t = now / 1000, rx = vwToPx(8), ry = vwToPx(10);   // how far from her middle they go
+  const t = now / 1000, rx = vwToPx(8), ry = vwToPx(10);
   dateEls.forEach(d => {
     const x = Math.sin(t * d.w1 + d.p) * rx, y = Math.sin(t * d.w2 + d.q) * ry;
     d.a.style.transform = `translate(calc(${x.toFixed(1)}px - 50%), calc(${y.toFixed(1)}px - 50%))`;
@@ -626,15 +622,15 @@ function showDates() {
   body.classList.add("dates");
   if (!datesFlying) { datesFlying = true; requestAnimationFrame(flyDates); }
 }
-// a date opens its page in this tab
+
 datesBox.addEventListener("click", e => e.stopPropagation());
 
-/* ================= the yellow ball: a tiled background of gifs that turn under the mouse ================= */
-const N_GIFS = 6, TILE_COLS = 7, TILE_ROWS = 3;   // about_github/tiles/g1.gif .. g6.gif; 7 tiles across, 3 rows down the whole page
+ 
+const N_GIFS = 6, TILE_COLS = 7, TILE_ROWS = 3;
 const tilesBox = document.getElementById("tiles");
 let tileEls = [], tileG = [], tileLevel = 0, tileTurned = 0, tileW = 0, tileH = 0, tileRows = 0, tileLast = null;
 function buildTiles() {
-  tilesBox.innerHTML = "";   // measure the page without the old tiles in it
+  tilesBox.innerHTML = "";
   tileW = document.documentElement.clientWidth / TILE_COLS;
   tileRows = TILE_ROWS; tileH = Math.max(document.documentElement.scrollHeight, innerHeight) / TILE_ROWS;
   tilesBox.style.cssText = `--cols:${TILE_COLS}; --tw:${tileW}px; --th:${tileH}px`;
@@ -653,13 +649,13 @@ function turnTileAt(x, y) {
   const k = r * TILE_COLS + c, next = (tileLevel + 1) % N_GIFS;
   if (tileG[k] === next) return;
   tileG[k] = next; tileEls[k].dataset.g = next;
-  // every tile has turned: the next gif is now the background, and the mouse brings the one after it
+
   if (++tileTurned === tileEls.length) { tileLevel = next; tileTurned = 0; }
 }
 addEventListener("pointermove", e => {
   if (!body.classList.contains("tiles") || isStory() || body.classList.contains("music") || body.classList.contains("circles")) { tileLast = null; return; }
   const x = e.pageX, y = e.pageY;
-  // a quick move jumps over tiles: turn every tile along the way
+
   if (tileLast) {
     const steps = Math.ceil(Math.hypot(x - tileLast[0], y - tileLast[1]) / (tileW / 3));
     for (let s = 1; s < steps; s++) turnTileAt(tileLast[0] + (x - tileLast[0]) * s / steps, tileLast[1] + (y - tileLast[1]) * s / steps);
@@ -681,20 +677,20 @@ function hideTiles() {
 }
 addEventListener("resize", () => { if (body.classList.contains("tiles")) buildTiles(); });
 
-/* ================= the pink ball: a flower of videos around her ================= */
-// petal 1 = about_github/flower/f1.mp4 at the top, the rest go clockwise
-const N_PETALS = 14, PETAL_R = 19;   // how far from her middle the petals sit, in vw
+ 
+
+const N_PETALS = 14, PETAL_R = 19;
 const flowerBox = document.getElementById("flower");
 const petals = [...Array(N_PETALS)].map((_, i) => {
   const deg = i / N_PETALS * 360, rad = deg * Math.PI / 180;
-  // each petal points out from her, but no video is ever upside down
+
   const a = deg > 90 && deg < 270 ? deg - 180 : deg;
   const p = document.createElement("div");
   p.className = "petal";
   p.style.cssText = `--x:${(Math.sin(rad) * PETAL_R).toFixed(2)}vw; --y:${(-Math.cos(rad) * PETAL_R).toFixed(2)}vw; --a:${a.toFixed(1)}deg; --delay:${(i * .07).toFixed(2)}s`;
   p.innerHTML = `<video muted loop playsinline preload="none"></video>`;
   const v = p.querySelector("video");
-  // click a petal: it plays with sound; clicking another one moves the sound there
+
   p.addEventListener("click", e => {
     e.stopPropagation();
     dropPicture(i, v);
@@ -705,7 +701,7 @@ const petals = [...Array(N_PETALS)].map((_, i) => {
   flowerBox.appendChild(p);
   return v;
 });
-// a picture of the video at the moment of the click falls off the flower: out from her, swaying down like a petal
+
 function dropPicture(i, v) {
   if (!v.videoWidth) return;
   const c = document.createElement("canvas");
@@ -717,11 +713,11 @@ function dropPicture(i, v) {
   const deg = i / N_PETALS * 360, rad = deg * Math.PI / 180;
   const a0 = deg > 90 && deg < 270 ? deg - 180 : deg;
   const x0 = Math.sin(rad) * PETAL_R, y0 = -Math.cos(rad) * PETAL_R;
-  // where it comes to rest: further out from her and a little lower, a bit different every time
+
   const out = 12 + Math.random() * 6, drop = 3 + Math.random() * 5;
   let x1 = x0 + Math.sin(rad) * out + (Math.random() - .5) * 3, y1 = y0 - Math.cos(rad) * out + drop;
-  // from the top petals there is no room above (the page ends there): they fall down beside the flower instead,
-  // on the right past the column of balls
+
+
   if (y1 < -16) {
     const s = Math.abs(Math.sin(rad)) < .2 ? (Math.random() < .5 ? -1 : 1) : Math.sign(Math.sin(rad));
     x1 = s > 0 ? 34 + Math.random() * 4 : -(27 + Math.random() * 5);
@@ -741,10 +737,10 @@ function dropPicture(i, v) {
   ], { duration: 2600, easing: "ease-in-out", fill: "forwards" }).onfinish = () => c.classList.add("landed");
 }
 
-// zoom: the fallen picture grows from where it lies to fill the page, upright; a click (or back / Esc) puts it back
+
 let zoomed = null;
 function zoomFrom(c) {
-  // from the big picture in the middle of the window to the small one lying by the flower
+
   const r = c.getBoundingClientRect(), H = parseFloat(zoomed.big.style.height);
   return `translate(${(r.left + r.width / 2 - innerWidth / 2).toFixed(1)}px, ${(r.top + r.height / 2 - innerHeight / 2).toFixed(1)}px) ` +
          `rotate(${c.dataset.rot}deg) scale(${(c.offsetHeight * .55 / H).toFixed(4)})`;
@@ -780,14 +776,14 @@ function mutePetals() {
   flowerBox.querySelectorAll(".petal.sound").forEach(p => { p.classList.remove("sound"); p.querySelector("video").muted = true; });
 }
 function showFlower() {
-  // the videos load only the first time the flower opens
+
   petals.forEach((v, i) => { if (!v.src) v.src = `about_github/flower/f${i + 1}.mp4`; v.play().catch(() => {}); });
   clearTimeout(unflowerTimer); body.classList.remove("unflowering");
   body.classList.add("flower");
 }
 let unflowerTimer;
 function hideFlower() {
-  // the balls roll back into the column at the same pace they rolled out
+
   if (body.classList.contains("flower")) {
     body.classList.add("unflowering");
     clearTimeout(unflowerTimer); unflowerTimer = setTimeout(() => body.classList.remove("unflowering"), 2500);
@@ -795,7 +791,7 @@ function hideFlower() {
   unzoom(true);
   body.classList.remove("flower");
   mutePetals();
-  // the fallen pictures go with the flower
+
   flowerBox.querySelectorAll(".fallen").forEach(c => { c.style.opacity = 0; setTimeout(() => c.remove(), 900); });
   petals.forEach(v => v.pause());
 }
@@ -803,7 +799,7 @@ function hideFlower() {
 function enterStory() {
   if (body.classList.contains("music")) leaveMusic();
   balls.forEach(b => {
-    // turn each ball by as much as it will roll, so it looks like it rolls there
+
     const r = b.getBoundingClientRect(), d = r.width;
     const cs = getComputedStyle(b);
     const tx = vwToPx(cs.getPropertyValue("--x2")), ty = vwToPx(cs.getPropertyValue("--y2"));
@@ -825,9 +821,9 @@ function leaveStory() {
 }
 
 
-/* ================= music: the playlist and what each track means to me ================= */
+ 
 const PLAYLIST = "PLIDUl1zJwcLk";
-// [youtube id, artist, title, my comment, the comment in English (shows with the mouse on it)] in playlist order
+
 const TRACKS = [
   ["ZuYLQuA9W8g", "Linda Perhacs", "Chimacum Rain", "долгое время ничего не знала об альбоме и о линде перхакс и пела эту песню неправильно (химикал рэйн) а потом узнала и влюбилась в эту удивительную историю одного альбома, so 70s",
    "for a long time I knew nothing about the album or about Linda Perhacs and sang this song wrong (chemical rain), and then I found out and fell in love with the amazing story of this one album, so 70s"],
@@ -861,36 +857,36 @@ trackList.innerHTML = TRACKS.map(([id, who, what, note, en], i) =>
   `<li><a class="track hl" href="#" data-i="${i}">${i + 1}. ${who} — ${what}</a>` +
   `<span class="note"><span class="ru" lang="ru">${note}</span><span class="en" lang="en">${en}</span></span></li>`).join("");
 function playTrack(i) {
-  // the player is made only when the music is open, so nothing loads or plays before that
+
   const src = i === undefined
     ? `https://www.youtube-nocookie.com/embed/videoseries?list=${PLAYLIST}`
     : `https://www.youtube-nocookie.com/embed/${TRACKS[i][0]}?list=${PLAYLIST}&autoplay=1`;
   playlistBox.innerHTML = `<iframe src="${src}" title="things I listen to" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   trackList.querySelectorAll(".track").forEach(t => t.classList.toggle("playing", +t.dataset.i === i));
 }
-// click a track in the comments: it plays in the box
+
 trackList.addEventListener("click", e => {
   const t = e.target.closest(".track"); if (!t) return;
   e.preventDefault(); playTrack(+t.dataset.i);
 });
 
-// the gems: each one wanders on its own smooth random path, only while the music is open
-// each gem gets its own random speed on every page load, from a slow drift to a quick dart (pixels per second)
+
+
 const FLYERS = ["iconani.gif", "merkaba.gif", "kazoola.gif", "jewel.gif", "picmix.com_2511854.gif"].map(f => {
   const img = document.createElement("img");
   img.src = "about_github/" + f; img.className = "flyer"; img.alt = ""; img.setAttribute("aria-hidden", "true");
   document.body.appendChild(img);
   return { img, x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: Math.random() * 6.28, sp: 25 + Math.random() * 235 };
 });
-let flyLast = null, flying = false;   // flying: one animation loop at a time
+let flyLast = null, flying = false;
 function fly(now) {
   if (!body.classList.contains("music")) { flyLast = null; flying = false; return; }
   const dt = flyLast === null ? 0 : Math.min(.05, (now - flyLast) / 1000); flyLast = now;
   const W = innerWidth - 40, H = innerHeight - 40;
   FLYERS.forEach(f => {
-    f.a += (Math.random() - .5) * 3 * dt;                    // drift the heading a little each frame
+    f.a += (Math.random() - .5) * 3 * dt;
     f.x += Math.cos(f.a) * f.sp * dt; f.y += Math.sin(f.a) * f.sp * dt;
-    if (f.x < 0 || f.x > W) { f.a = Math.PI - f.a; f.x = Math.max(0, Math.min(W, f.x)); }   // bounce off the edges
+    if (f.x < 0 || f.x > W) { f.a = Math.PI - f.a; f.x = Math.max(0, Math.min(W, f.x)); }
     if (f.y < 0 || f.y > H) { f.a = -f.a; f.y = Math.max(0, Math.min(H, f.y)); }
     f.img.style.transform = `translate(${f.x.toFixed(1)}px, ${f.y.toFixed(1)}px)`;
   });
@@ -905,16 +901,16 @@ function enterMusic() {
 }
 function leaveMusic() {
   body.classList.remove("music");
-  playlistBox.innerHTML = "";   // stops the sound
+  playlistBox.innerHTML = "";
 }
 
-/* ================= "this is my part of the story": round videos orbiting the wedding look ================= */
+ 
 const orbits = document.getElementById("orbits");
 const N_CIRCLES = 34;
-// what each round video says. The number is the file: 1 = about_github/orb/c1.mp4.
-// Open the page with ?n at the end of the address to see the numbers on the circles.
-// ru: the text as written; en: what shows instead on hover (leave out for English texts);
-// side: where the text sits next to the circle: left, right, above or below; w: a wider text box, in vw.
+
+
+
+
 const COMMENTS = {
    1: { side: "below", ru: "так выглядят передачи в сизо",
         en: "this is what parcels to the pre-trial prison look like" },
@@ -969,7 +965,7 @@ function commentHTML(c) {
     (c.en ? `<span class="en">${c.en}</span>` : "") + `</div>`;
 }
 const SHOW_NUMBERS = new URLSearchParams(location.search).has("n");
-// rings, inside out: how many videos, radius and size in vw, seconds per turn
+
 const RINGS = [
   { n: 6,  r: 21, d: 7,   t: 140 },
   { n: 8,  r: 31, d: 7.5, t: 190 },
@@ -978,20 +974,20 @@ const RINGS = [
 ];
 let orbVideos = [], built = false;
 const watcher = "IntersectionObserver" in window ? new IntersectionObserver(entries => entries.forEach(en => {
-  // only the videos on screen play, so the rest don't slow the page down
+
   if (en.isIntersecting && body.classList.contains("circles")) en.target.play().catch(() => {});
   else en.target.pause();
 }), { rootMargin: "10%" }) : null;
 
 function buildOrbits() {
-  const R = RINGS[RINGS.length - 1].r + RINGS[RINGS.length - 1].d;   // outer edge
+  const R = RINGS[RINGS.length - 1].r + RINGS[RINGS.length - 1].d;
   const size = Math.max(2 * R + 4, 100);
   const cx = size / 2, cy = 2 * R / 2 + 4;
   orbits.style.width = size + "vw"; orbits.style.height = (2 * R + 8) + "vw";
   orbits.innerHTML = `<div class="center" style="left:${cx}vw;top:${cy}vw">
       <img src="about_github/wedding.png" alt="me in my wedding dress"><br><a id="wedding" href="#">my outfit at my prison wedding</a></div>`;
   document.getElementById("wedding").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openWedding(); });
-  // each video appears exactly once, always in the same place: c1..c6 inner ring, c7..c14 next, and so on
+
   let k = 0;
   RINGS.forEach((ring, ri) => {
     const el = document.createElement("div");
@@ -1008,11 +1004,11 @@ function buildOrbits() {
         commentHTML(COMMENTS[n]) +
         (SHOW_NUMBERS ? `<span class="num">${n}</span>` : "") + `</div>`;
       const v = orb.querySelector("video");
-      // click a round video: it doubles in size and plays with sound; its comment moves out to make room.
-      // One at a time: clicking another one closes this one; clicking it again does nothing.
+
+
       orb.addEventListener("click", e => {
         e.stopPropagation();
-        if (e.target.closest(".comment a")) return;   // a link in a comment opens in a new tab and leaves the circle as it is
+        if (e.target.closest(".comment a")) return;
         if (orb.classList.contains("sound")) return;
         closeOrbs();
         orb.classList.add("sound"); v.muted = false; v.play().catch(() => {});
@@ -1028,7 +1024,7 @@ function buildOrbits() {
 function showCircles() {
   if (!built) buildOrbits();
   body.classList.add("circles");
-  // centre the view on her
+
   const c = orbits.querySelector(".center").getBoundingClientRect();
   scrollTo({ left: c.left + scrollX + c.width / 2 - innerWidth / 2, top: c.top + scrollY + c.height / 2 - innerHeight / 2 });
   orbVideos.forEach(v => watcher ? watcher.observe(v) : v.play().catch(() => {}));
@@ -1046,14 +1042,14 @@ function hideCircles() {
   scrollTo(0, 0);
 }
 
-// "my outfit at my prison wedding": clickable, what it opens comes later
-// the wedding page opens in its own tab, so this page stays as it is
+
+
 function openWedding() { window.open("wedding.html", "_blank"); }
 
-/* ================= back: one step back from wherever you are =================
-   round videos -> story -> column (labels open) -> column -> diagonal; music -> column */
+
+
 function goBack() {
-  if (zoomed) unzoom();   // a zoomed picture goes back down first
+  if (zoomed) unzoom();
   else if (body.classList.contains("circles")) hideCircles();
   else if (isStory()) leaveStory();
   else if (body.classList.contains("music")) leaveMusic();
